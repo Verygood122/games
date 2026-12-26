@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>ゲーム部屋</title>
 <meta name="claude:search" content="QRコードで部屋に集まり、その中でゲームを選んで遊ぶページ。今あるゲームは「だるま読み合い対決」で、相手が決めたNGブロックを避けながら自分のだるまを下まで落とす2人対戦。観戦、CPU対戦、1台を渡し合う対戦もできる。赤と藍のだるまと積み木のイラスト。パーティーゲーム、だるま落とし、心理戦。">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sky:light-dark(#8fd3e6,#15324c);--sky2:light-dark(#d3f0f0,#2f5a78);--hill:light-dark(#5fb3c4,#1d4562);--wood:light-dark(#c4803f,#6d4426);--wood2:light-dark(#a3632b,#52311a);--panel:light-dark(#fff,#101d2b);--ink:light-dark(#14222e,#f2f7fa);--soft:light-dark(#e4f1f4,#20364a);--hot:#d8321f;--ai:#2b49a8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--sky:#8fd3e6;--sky2:#d3f0f0;--hill:#5fb3c4;--wood:#c4803f;--wood2:#a3632b;--panel:#fff;--ink:#14222e;--soft:#e4f1f4;--hot:#d8321f;--ai:#2b49a8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--panel);color:var(--ink);font:700 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
@@ -73,7 +73,7 @@ button:disabled{opacity:.4;cursor:default}
 .his span{width:22px;height:22px;border-radius:6px;background:var(--c);color:var(--k);display:grid;place-items:center;font-size:13px;box-shadow:0 0 0 1px #0004}
 .menu{display:grid;gap:10px}
 input{font:inherit;font-size:17px;color:inherit;background:var(--soft);border:2px solid transparent;border-radius:14px;min-height:48px;padding:8px 14px;width:100%}input:focus{outline:0;border-color:var(--hot)}
-.err{color:var(--hot)}:root[data-theme=dark] .err{color:#ff8a78}
+.err{color:var(--hot)}
 .seat{display:grid;gap:4px;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;align-content:start}.seat b{font-size:16px;overflow-wrap:anywhere}.seat button{background:var(--panel);min-height:44px;font-size:14px}
 #clk{float:right;font-size:18px;color:var(--hot)}
 .qr{background:#fff;border-radius:14px;padding:10px;width:min(46cqw,40vh,190px);line-height:0}.qr svg{width:100%;height:auto}
