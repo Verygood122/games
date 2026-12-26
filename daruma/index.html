@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>だるま読み合い対決</title>
-<meta name="claude:search" content="2人用のターン制・読み合いゲームの試作。9色のブロックに乗った相手のだるまを、NGブロックを避けながら木づちで落とす。CPU対戦、1台のスマホを渡し合う2人対戦、QRコードで部屋に入る2台対戦と観戦の作りがある。赤と藍のだるまと積み木のイラスト。だるま落とし、心理戦、対戦ゲーム。">
+<meta name="claude:search" content="2人用のターン制・読み合いゲームの試作。9色のブロックに乗った自分のだるまを、相手が決めたNGブロックを避けながら木づちで下まで落とす。CPU対戦、1台のスマホを渡し合う2人対戦、QRコードで部屋に入る2台対戦と観戦の作りがある。赤と藍のだるまと積み木のイラスト。だるま落とし、心理戦、対戦ゲーム。">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#8fd3e6,#15324c);--sky2:light-dark(#d3f0f0,#2f5a78);--hill:light-dark(#5fb3c4,#1d4562);--wood:light-dark(#c4803f,#6d4426);--wood2:light-dark(#a3632b,#52311a);--panel:light-dark(#fff,#101d2b);--ink:light-dark(#14222e,#f2f7fa);--soft:light-dark(#e4f1f4,#20364a);--hot:#d8321f;--ai:#2b49a8}
@@ -79,9 +79,9 @@ dialog h2{font-size:24px}dialog li{margin:7px 0;font-weight:500}dialog ul{paddin
 <div id="panel"></div>
 </div>
 <dialog id="rules"><h2>遊び方</h2><ul>
-<li><b>勝ち方は2つ。</b>相手のブロックを全部抜いてだるまを落とすか、相手のハートを0にする。</li>
-<li><b>守る側</b>は、自分のブロック1つをこっそりNGに指定する。指定しないのもあり。</li>
-<li><b>攻める側</b>は「たたく」か「カウンター」を選ぶ。</li>
+<li><b>勝ち方は2つ。</b>自分のブロックを全部抜いてだるまを下まで落とすか、相手のハートを0にする。</li>
+<li><b>待っている側</b>は、相手のブロック1つをこっそりNGに指定する。指定しないのもあり。</li>
+<li><b>ターンの人</b>は、自分のブロックに「たたく」か「カウンター」を選ぶ。</li>
 <li><b>たたく：</b>1ターンに2個まで抜ける。NGをたたくとアウト。ブロックは抜けず、自分のハートが1減ってターン終了。1個でやめてもよい。</li>
 <li><b>カウンター：</b>NGの色を1回だけ予想する。成功するとそのブロックが抜けて、相手のハートが1減る。失敗すると何も起きずにターン終了。</li>
 <li><b>黒と白</b>は、抜くと自分のハートが1回復する（最大2）。</li>
@@ -95,21 +95,21 @@ const DB_URL='https://game-fa0d7-default-rtdb.asia-southeast1.firebasedatabase.a
 const COL=[['黒','#23262b','#fff',1],['黄','#f6c51d','#222'],['緑','#86cc28','#152'],['水','#22a9b8','#fff'],['青','#3350c4','#fff'],['紫','#8a3cc0','#fff'],['赤','#cc2b2b','#fff'],['桃','#f59bb8','#522'],['白','#f7f7f4','#333',1]];
 const MAX=2;
 const newGame=(names,cpu,first)=>({names,cpu,atk:first,phase:'trap',trap:null,hits:0,win:null,why:'',p:[0,1].map(()=>({hp:MAX,b:[...COL.keys()],his:[]})),last:null});
-const setTrap=(s,c)=>{if(s.phase!=='trap'||(c!==null&&!s.p[1-s.atk].b.includes(c)))return false;s.trap=c;s.hits=0;s.last=null;s.phase='act';return true};
+const setTrap=(s,c)=>{if(s.phase!=='trap'||(c!==null&&!s.p[s.atk].b.includes(c)))return false;s.trap=c;s.hits=0;s.last=null;s.phase='act';return true};
 const endTurn=s=>{s.p[1-s.atk].his.push(s.trap);s.phase=s.win===null?'end':'over'};
-const pull=(s,c)=>{const me=s.p[s.atk],op=s.p[1-s.atk];op.b=op.b.filter(x=>x!==c);const heal=!!COL[c][3]&&me.hp<MAX;if(heal)me.hp++;if(!op.b.length){s.win=s.atk;s.why='drop'}return heal};
-function hit(s,c){const me=s.p[s.atk],op=s.p[1-s.atk];if(s.phase!=='act'||!op.b.includes(c))return false;
+const pull=(s,c)=>{const me=s.p[s.atk];me.b=me.b.filter(x=>x!==c);const heal=!!COL[c][3]&&me.hp<MAX;if(heal)me.hp++;if(!me.b.length){s.win=s.atk;s.why='drop'}return heal};
+function hit(s,c){const me=s.p[s.atk];if(s.phase!=='act'||!me.b.includes(c))return false;
   if(c===s.trap){me.hp--;s.last={k:'trap',c};if(!me.hp){s.win=1-s.atk;s.why='hp'}endTurn(s);return true}
   const heal=pull(s,c);s.hits++;s.last={k:'safe',c,heal};if(s.win!==null||s.hits>=2)endTurn(s);return true}
-function see(s,c){const op=s.p[1-s.atk];if(s.phase!=='act'||s.hits||!op.b.includes(c))return false;
+function see(s,c){const op=s.p[1-s.atk];if(s.phase!=='act'||s.hits||!s.p[s.atk].b.includes(c))return false;
   if(c===s.trap){op.hp--;const heal=pull(s,c);s.last={k:'seen',c,heal};if(s.win===null&&!op.hp){s.win=s.atk;s.why='hp'}}else s.last={k:'miss',c};
   endTurn(s);return true}
 const stop=s=>{if(s.phase!=='act'||!s.hits)return false;s.last={k:'stop'};endTurn(s);return true};
 const skip=s=>{if(s.phase!=='act')return false;s.last={k:'time'};endTurn(s);return true};
 const next=s=>{if(s.phase!=='end')return false;s.atk=1-s.atk;s.phase='trap';s.trap=null;s.hits=0;s.last=null;return true};
 // CPUはNGの中身(s.trap)を見ずに、残りの色と履歴だけで決める
-const guess=s=>{const op=s.p[1-s.atk],l=op.his.at(-1),w=op.b.map(c=>[c,(COL[c][3]?1.9:1)*(c===l?.7:1)*(.6+Math.random()*.8)]);const t=w.reduce((a,x)=>a+x[1],0)/.85;return w.map(x=>[x[0],x[1]/t]).sort((a,b)=>a[1]-b[1])};
-function cpuTrap(s){const d=s.p[1-s.atk];if(Math.random()<.15)return null;const w=d.b.map(c=>COL[c][3]?1.8:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++)if((r-=w[i])<0)return d.b[i];return d.b[0]}
+const guess=s=>{const op=s.p[1-s.atk],l=op.his.at(-1),w=s.p[s.atk].b.map(c=>[c,(COL[c][3]?1.9:1)*(c===l?.7:1)*(.6+Math.random()*.8)]);const t=w.reduce((a,x)=>a+x[1],0)/.85;return w.map(x=>[x[0],x[1]/t]).sort((a,b)=>a[1]-b[1])};
+function cpuTrap(s){const d=s.p[s.atk];if(Math.random()<.15)return null;const w=d.b.map(c=>COL[c][3]?1.8:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++)if((r-=w[i])<0)return d.b[i];return d.b[0]}
 function cpuAct(s){const g=guess(s),me=s.p[s.atk],lo=g[0],hi=g.at(-1);
   if(s.hits)return lo[1]<(me.hp>1?.24:.15)?['hit',lo[0]]:['stop'];
   if(hi[1]>(me.hp>1?.3:.22)||Math.random()<.1)return['see',hi[0]];
@@ -132,10 +132,10 @@ function tower(q,b,hp,st,aim){const el=$('t'+q);el.classList.toggle('aim',!!aim)
  el.querySelectorAll('.blk').forEach(x=>{const c=+x.dataset.c,at=b.indexOf(c);x.classList.toggle('out',at<0);x.classList.toggle('pick',!!aim&&pick===c&&at>=0);if(at>=0)x.style.setProperty('--i',b.length-1-at)});
  el.querySelector('.dar').innerHTML=face(q,st);
  const t=el.querySelector('.tag');t.textContent=S?S.names[q]:['1P','2P'][q];t.append(document.createElement('br'));const h=document.createElement('b');h.textContent='♥'.repeat(hp)+'♡'.repeat(MAX-hp);h.setAttribute('aria-label','ハート'+hp);t.append(h)}
-function scene(){for(const q of[0,1]){const p=S?S.p[q]:{b:[...COL.keys()],hp:2};const tgt=S&&S.phase!=='over'&&q===1-S.atk;
+function scene(){for(const q of[0,1]){const p=S?S.p[q]:{b:[...COL.keys()],hp:2};const tgt=S&&S.phase!=='over'&&q===S.atk;
  tower(q,p.b,p.hp,S&&S.win!==null?(S.win===q?'win':'bad'):S&&S.last&&((S.last.k==='trap'&&q===S.atk)||(S.last.k==='seen'&&q!==S.atk))?'bad':'',tgt&&!cover)}}
 const pal=b=>`<div class="pal">${b.map(c=>`<button data-c="${c}" style="${sty(c)}" aria-pressed="${pick===c}">${COL[c][0]}${COL[c][3]?'<i>♥</i>':''}</button>`).join('')}</div>`;
-const his=()=>S.p.some(p=>p.his.length)?`<div class="his">${[0,1].map(q=>S.p[q].his.length?`<div>${nm(q)}のNG：${S.p[q].his.slice(-8).map(c=>c===null?'<span style="--c:transparent;--k:inherit">無</span>':`<span style="${sty(c)}">${COL[c][0]}</span>`).join('')}</div>`:'').join('')}</div>`:'';
+const his=()=>S.p.some(p=>p.his.length)?`<div class="his">${[0,1].map(q=>S.p[q].his.length?`<div>${nm(q)}が選んだNG：${S.p[q].his.slice(-8).map(c=>c===null?'<span style="--c:transparent;--k:inherit">無</span>':`<span style="${sty(c)}">${COL[c][0]}</span>`).join('')}</div>`:'').join('')}</div>`:'';
 const human=q=>net?S.u[q]===net.uid:!(S.cpu&&q===1);
 const mine=()=>!net||S.u.includes(net.uid);
 const mem=u=>net?.r?.m?.[u],on=u=>!!mem(u)?.on;
@@ -144,16 +144,16 @@ const clk=()=>net&&net.r.timer?'<span id="clk"></span>':'';
 function draw(){scene();$('quit').hidden=!S&&!net&&!view;$('quit').textContent=net?'部屋':'最初に戻る';$('exit').hidden=!net;$('lob').hidden=!net||!!S;for(const q of[0,1])$('t'+q).hidden=!!net&&!S;
  if(net&&!S)return lobby();
  if(!S&&view==='net'){const nme=esc(get('name'));panel.innerHTML=`<h2>${want?`部屋 ${want} に入る`:'別々のスマホで対戦'}</h2><input id="nm" maxlength="8" placeholder="名前（8文字まで）" aria-label="名前" value="${nme}" autocomplete="off">${want?'<button class="go" data-a="join">入る</button>':'<button class="go" data-a="make">部屋を作る</button><p>部屋番号で入る（QRを読んだら自動で入力されます）</p><div class="row"><input id="cd" inputmode="numeric" maxlength="4" placeholder="4桁の番号" aria-label="部屋番号"><button data-a="join">入る</button></div>'}<p class="err" role="alert">${esc(err)}</p>`;return}
- if(!S){panel.innerHTML=`<h1 style="font-size:32px">だるま読み合い対決</h1><p>NGを読んで、相手のだるまを先に落とせ。</p><div class="menu">${DB_URL?'<button class="go" data-a="online">別々のスマホで対戦</button>':''}<button ${DB_URL?'':'class="go"'} data-a="cpu">CPUと対戦</button><button data-a="two">1台で2人対戦（スマホを渡し合う）</button></div>${DB_URL?`<p class="err" role="alert">${esc(err)}</p>`:'<p>この版は、別々のスマホでの対戦が使えません。</p>'}`;return}
+ if(!S){panel.innerHTML=`<h1 style="font-size:32px">だるま読み合い対決</h1><p>NGを避けて、自分のだるまを先に下まで落とせ。</p><div class="menu">${DB_URL?'<button class="go" data-a="online">別々のスマホで対戦</button>':''}<button ${DB_URL?'':'class="go"'} data-a="cpu">CPUと対戦</button><button data-a="two">1台で2人対戦（スマホを渡し合う）</button></div>${DB_URL?`<p class="err" role="alert">${esc(err)}</p>`:'<p>この版は、別々のスマホでの対戦が使えません。</p>'}`;return}
  const a=S.atk,d=1-a,A=nm(a),D=nm(d);
- if(cover){panel.innerHTML=`<h2>${S.names[cover.q]}にスマホを渡してください</h2><p>${cover.q===d?'自分のブロックからNGを選びます。相手は画面を見ないように。':'NGはもう決まりました。ここからは2人で見てOKです。'}</p><button class="go" data-a="got">受け取った</button>${his()}`;return}
+ if(cover){panel.innerHTML=`<h2>${S.names[cover.q]}にスマホを渡してください</h2><p>${cover.q===d?'相手のブロックからNGを1つ選びます。相手は画面を見ないように。':'NGはもう決まりました。ここからは2人で見てOKです。'}</p><button class="go" data-a="got">受け取った</button>${his()}`;return}
  if(S.phase==='trap'){if(!human(d)){panel.innerHTML=`<h2>${D}がNGを選択中…</h2>${wait(d)}${his()}`;return}
-  panel.innerHTML=`<h2>${clk()}${D}：NGブロックを選ぶ</h2><p>相手がたたきそうな色はどれ？</p>${pal(S.p[d].b)}<div class="row"><button data-a="none">NGなし</button><button class="go" data-a="set" ${pick===null?'disabled':''}>${pick===null?'色を選ぶ':COL[pick][0]+'をNGにする'}</button></div>${his()}`;return}
- if(S.phase==='act'){if(!human(a)){panel.innerHTML=`<h2>${A}が攻め方を考え中…</h2>${net&&human(d)?`<p>あなたのNG：${S.trap===null?'なし':COL[S.trap][0]}</p>`:''}${wait(a)}${his()}`;return}
-  const m=mode==='hit';panel.innerHTML=`<h2>${clk()}${A}：${S.hits?'もう1個たたく？':'どう攻める？'}</h2>${S.hits?'':`<div class="row seg"><button data-a="mhit" aria-pressed="${m}">たたく（2個まで）</button><button data-a="msee" aria-pressed="${!m}">カウンター</button></div>`}<p>${m?'NGをたたくとアウト。自分のハートが1減る。':'NGの色を当てれば、相手のハートが1減る。失敗したらターン終了。'}</p>${pal(S.p[d].b)}<div class="row">${S.hits?'<button data-a="stop">ここでやめる</button>':''}<button class="go" data-a="do" ${pick===null?'disabled':''}>${pick===null?'色を選ぶ':COL[pick][0]+(m?'をたたく':'にカウンター')}</button></div>`;return}
+  panel.innerHTML=`<h2>${clk()}${D}：相手のNGブロックを選ぶ</h2><p>${A}がたたきそうな色はどれ？</p>${pal(S.p[a].b)}<div class="row"><button data-a="none">NGなし</button><button class="go" data-a="set" ${pick===null?'disabled':''}>${pick===null?'色を選ぶ':COL[pick][0]+'をNGにする'}</button></div>${his()}`;return}
+ if(S.phase==='act'){if(!human(a)){panel.innerHTML=`<h2>${A}が考え中…</h2>${net&&human(d)?`<p>あなたが選んだNG：${S.trap===null?'なし':COL[S.trap][0]}</p>`:''}${wait(a)}${his()}`;return}
+  const m=mode==='hit';panel.innerHTML=`<h2>${clk()}${A}：${S.hits?'もう1個たたく？':'どうする？'}</h2>${S.hits?'':`<div class="row seg"><button data-a="mhit" aria-pressed="${m}">たたく（2個まで）</button><button data-a="msee" aria-pressed="${!m}">カウンター</button></div>`}<p>${m?'NGをたたくとアウト。自分のハートが1減る。':'NGの色を当てれば、相手のハートが1減る。失敗したらターン終了。'}</p>${pal(S.p[a].b)}<div class="row">${S.hits?'<button data-a="stop">ここでやめる</button>':''}<button class="go" data-a="do" ${pick===null?'disabled':''}>${pick===null?'色を選ぶ':COL[pick][0]+(m?'をたたく':'にカウンター')}</button></div>`;return}
  const t=S.p[d].his.at(-1),tr=t===null?'今回、NGはなかった。':`今回のNGは「${COL[t][0]}」だった。`;
- if(S.phase==='end'){panel.innerHTML=`<h2>${A}のターン終了</h2><p>${tr}</p>${mine()?`<button class="go" data-a="next">次は${D}の攻め</button>`:''}${his()}`;return}
- panel.innerHTML=`<h2>${nm(S.win)}の勝ち！</h2><p>${S.why==='drop'?'だるまを落とした。':'相手のハートがなくなった。'}${tr}</p>${mine()?`<button class="go" data-a="again">もう一回</button><button data-a="${net?'lobby':'home'}">${net?'待機画面へ（交代もここ）':'最初に戻る'}</button>`:'<p>対戦した2人が次を選びます。</p>'}${his()}`}
+ if(S.phase==='end'){panel.innerHTML=`<h2>${A}のターン終了</h2><p>${tr}</p>${mine()?`<button class="go" data-a="next">次は${D}のターン</button>`:''}${his()}`;return}
+ panel.innerHTML=`<h2>${nm(S.win)}の勝ち！</h2><p>${S.why==='drop'?'自分のだるまを下まで落とした。':'相手のハートがなくなった。'}${tr}</p>${mine()?`<button class="go" data-a="again">もう一回</button><button data-a="${net?'lobby':'home'}">${net?'待機画面へ（交代もここ）':'最初に戻る'}</button>`:'<p>対戦した2人が次を選びます。</p>'}${his()}`}
 function result(){const l=S.last;if(!l)return;const n=l.c===undefined?'':COL[l.c][0],h=l.heal?'・ハート回復':'';
  if(l.k==='safe')say('セーフ！',n+'を抜いた'+h);if(l.k==='trap')say('アウト！',n+'はNG');if(l.k==='seen')say('カウンター成功',n+'がNG'+h);if(l.k==='miss')say('カウンター失敗',n+'はNGじゃない');if(l.k==='stop')say('');if(l.k==='time')say('時間切れ');
  const v=l.k==='trap'?S.atk:l.k==='seen'?1-S.atk:-1;if(v>=0){const e=$('t'+v);e.classList.add('hurt');setTimeout(()=>e.classList.remove('hurt'),500)}
@@ -173,10 +173,10 @@ const act={cpu:()=>start(true),two:()=>start(false),got:()=>{cover=false;draw();
 const choose=c=>{pick=pick===c?null:c;draw()};
 new MutationObserver(()=>{if($('clk')&&!$('clk').textContent)net?.show?.()}).observe(panel,{childList:true});
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.dataset.sit?sit(+b.dataset.sit):b.dataset.free?net.ref.child('seats/'+b.dataset.free).remove():b.dataset.t?net.ref.child('timer').set(+b.dataset.t):b.dataset.c?choose(+b.dataset.c):act[b.dataset.a]?.()});
-$('scene').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b||!S||cover)return;const q=+b.closest('.tower').id[1];if(q!==1-S.atk||!human(S.phase==='trap'?q:S.atk)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
+$('scene').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b||!S||cover)return;const q=+b.closest('.tower').id[1];if(q!==S.atk||!human(S.phase==='trap'?1-q:q)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
 $('quit').onclick=()=>net?sheet():home();$('exit').onclick=()=>S&&S.phase!=='over'&&mine()?sheet():leave();$('help').onclick=()=>$('rules').showModal();$('close').onclick=()=>$('rules').close();
 /* ---- オンライン部屋 ---- */
-const DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
+const VER=2,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
 const get=k=>{try{return store.getItem('dz-'+k)||''}catch{return mem0[k]||''}},put=(k,v)=>{mem0[k]=v;try{store.setItem('dz-'+k,v)}catch{}};
 const uid=()=>{let u=get('uid');if(!u){u='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');put('uid',u)}return u};
 const js=u=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>ng(Error('load'));document.head.append(e)});
@@ -191,8 +191,9 @@ async function enter(code){if(busy)return;const name=($('nm')?.value||get('name'
  busy=true;err='';panel.querySelectorAll('button').forEach(b=>b.disabled=true);
  try{await limit(connect());const me=uid();let ref,r;const read=async c=>{ref=db.ref('rooms/'+c);const v=(await limit(ref.once('value'))).val();return v&&v.host&&Date.now()+skew-v.at<DAY?v:null};
   if(code===null){for(let i=0;i<30;i++){code=String(1000+Math.floor(Math.random()*9000));if(!await read(code)){r=1;break}}
-   if(!r)throw Error('full');await limit(ref.set({host:me,timer:0,at:TS(),seats:{0:me},m:{[me]:{name,on:true,j:TS()}}}))}
+   if(!r)throw Error('full');await limit(ref.set({v:VER,host:me,timer:0,at:TS(),seats:{0:me},m:{[me]:{name,on:true,j:TS()}}}))}
   else{r=await read(code);if(!r){await limit(ref.remove());throw Error('none')}
+   if((r.v||1)!==VER)throw Error('ver');
    if(!r.m?.[me]&&Object.keys(r.m||{}).length>=8)throw Error('max');
    await limit(ref.child('m/'+me).update({name,on:true,j:r.m?.[me]?.j||TS()}));
    if(!r.game&&![0,1].some(q=>r.seats?.[q]===me))for(const q of[0,1])if(!r.seats?.[q]&&(await take(ref,q,me)))break}
@@ -200,7 +201,7 @@ async function enter(code){if(busy)return;const name=($('nm')?.value||get('name'
   try{history.replaceState(null,'','#'+code)}catch{}
   const mine=ref.child('m/'+me+'/on');net.con=async v=>{if(!v.val())return;await mine.onDisconnect().set(false);if(net?.ref===ref)mine.set(true)};
   db.ref('.info/connected').on('value',net.con);ref.on('value',v=>room(v.val()))
- }catch(e){const m={none:'その部屋は見つかりません。番号を確かめてください',max:'この部屋は満員です（8人まで）',slow:'つながりません。電波を確かめて、もう一度試してください',load:'読み込みに失敗しました。電波を確かめてください',full:'空いている部屋番号がありません'};if(e.message==='none')want='';view='net';bad(m[e.message]||'部屋に入れませんでした')}
+ }catch(e){const m={ver:'ゲームが更新されています。全員ページを開き直して、部屋を作り直してください',none:'その部屋は見つかりません。番号を確かめてください',max:'この部屋は満員です（8人まで）',slow:'つながりません。電波を確かめて、もう一度試してください',load:'読み込みに失敗しました。電波を確かめてください',full:'空いている部屋番号がありません'};if(e.message==='none'||e.message==='ver')want='';view='net';bad(m[e.message]||'部屋に入れませんでした')}
  busy=false}
 const take=async(ref,q,me)=>(await ref.child('seats/'+q).transaction(v=>v===null||v===me?me:undefined)).committed;
 function cut(){db.ref('.info/connected').off('value',net.con);net.ref.off();net.ref.child('m/'+net.uid+'/on').onDisconnect().cancel();clearInterval(net.tick);clearTimeout(net.ht);net=null;put('room','');try{history.replaceState(null,'',location.pathname+location.search)}catch{}$('sheet').close();home()}
