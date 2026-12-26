@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="only light">
-<meta name="darkreader-lock">
+<meta name="color-scheme" content="light dark">
 <title>ゲーム部屋</title>
 <meta name="claude:search" content="QRコードで部屋に集まり、その中でゲームを選んで遊ぶページ。今あるゲームは「だるま読み合い対決」で、相手が決めたNGブロックを避けながら自分のだるまを下まで落とす2人対戦。観戦、CPU対戦、1台を渡し合う対戦もできる。赤と藍のだるまと積み木のイラスト。パーティーゲーム、だるま落とし、心理戦。">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:only light;--sky:#8fd3e6;--sky2:#d3f0f0;--hill:#5fb3c4;--wood:#c4803f;--wood2:#a3632b;--panel:#fff;--ink:#14222e;--soft:#e4f1f4;--hot:#d8321f;--ai:#2b49a8}
+:root{color-scheme:light dark;--sky:light-dark(#8fd3e6,#15324c);--sky2:light-dark(#d3f0f0,#2f5a78);--hill:light-dark(#5fb3c4,#1d4562);--wood:light-dark(#c4803f,#6d4426);--wood2:light-dark(#a3632b,#52311a);--panel:light-dark(#fff,#101d2b);--ink:light-dark(#14222e,#f2f7fa);--soft:light-dark(#e4f1f4,#20364a);--hot:#d8321f;--ai:#2b49a8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--panel);color:var(--ink);font:700 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
@@ -32,16 +32,17 @@ button:disabled{opacity:.4;cursor:default}
 #back.hot{background:var(--hot);color:#fff}#bar button{min-height:44px;padding:4px 10px;background:var(--panel);font-size:14px;white-space:nowrap}
 .tower{--h:clamp(15px,(100cqh - 168px)/9,34px);position:absolute;z-index:2;bottom:34px;width:min(36%,150px);height:calc(100% - 34px)}
 #t0{left:9%}#t1{right:9%}
-.blk{position:absolute;left:0;right:0;height:var(--h);bottom:calc(var(--i)*var(--h));border-radius:7px;background:var(--c);color:var(--k);box-shadow:inset 0 -5px 0 #0003,inset 0 3px 0 #fff5,0 0 0 1px #0004;display:grid;place-items:center;font-size:clamp(13px,calc(var(--h)*.6),17px);line-height:1;transition:bottom .28s cubic-bezier(.5,0,.9,.6) .1s,transform .4s ease-in,opacity .4s}
+.blk{position:absolute;left:0;right:0;height:var(--h);bottom:calc(var(--i)*var(--h));border-radius:7px;box-shadow:0 0 0 1px #0006;display:grid;place-items:center;font-size:clamp(13px,calc(var(--h)*.6),17px);line-height:1;transition:bottom .28s cubic-bezier(.5,0,.9,.6) .1s,transform .4s ease-in,opacity .4s}
 .blk.out{transform:translateX(var(--fly)) rotate(25deg);opacity:0}
 .blk.pick{outline:4px solid var(--hot);z-index:3}
 .dar{position:absolute;left:50%;width:84px;margin-left:-42px;bottom:calc(var(--n)*var(--h) - 3px);transition:bottom .28s cubic-bezier(.5,0,.9,.6) .1s}
-.dar svg{display:block;width:100%}
+.dar img{display:block;width:100%}
 .hurt .dar{animation:shake .45s}
 @keyframes shake{20%{transform:translateX(-9px) rotate(-9deg)}50%{transform:translateX(8px) rotate(8deg)}80%{transform:translateX(-4px)}}
 .tag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--n)*var(--h) + 78px);white-space:nowrap;text-align:center;font-size:14px;line-height:1.2;background:var(--panel);border-radius:12px;padding:3px 10px;transition:bottom .28s .1s}
 .tag b{color:var(--hot);font-size:17px;letter-spacing:2px}
 .aim .tag{box-shadow:0 0 0 3px var(--hot)}
+.bg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}.ch{position:relative;height:1.25em;width:1.25em}.blk .ch{height:min(calc(var(--h)*.88),23px);width:auto}
 #shout{position:absolute;z-index:6;left:0;right:0;top:36%;text-align:center;font-size:clamp(34px,11vw,58px);color:#fff;-webkit-text-stroke:9px #14222e;paint-order:stroke fill;pointer-events:none}
 #shout.on{animation:pop .3s}
 #dim{position:absolute;inset:0;z-index:1;background:#07121d;opacity:0;transition:opacity .5s;pointer-events:none}
@@ -54,7 +55,7 @@ button:disabled{opacity:.4;cursor:default}
 #shout small{display:block;font:900 18px "Zen Maru Gothic",sans-serif;-webkit-text-stroke:6px #14222e;margin-top:6px}
 </style>
 <div id="app">
-<div id="bar"><button id="quit">最初に戻る</button><button id="exit" hidden>退出</button><button id="solo" hidden>1台で遊ぶ</button><button id="back" hidden>部屋に戻る</button><button id="snd" aria-pressed="true">音</button><button id="help">ルール</button></div>
+<div id="bar"><button id="quit">最初に戻る</button><button id="solo" hidden>1台で遊ぶ</button><button id="back" hidden>部屋に戻る</button><button id="snd" aria-pressed="true">音</button><button id="help">ルール</button></div>
 <div id="scene">
   <div class="tower" id="t0"></div><div class="tower" id="t1"></div>
   <div id="dim"></div><div id="lob" hidden></div>
@@ -64,20 +65,20 @@ button:disabled{opacity:.4;cursor:default}
 #panel{padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));min-height:336px;display:flex;flex-direction:column;gap:10px}
 #panel h2{font-size:21px}#panel p{margin:0;font-size:15px;font-weight:500}
 .pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
-.pal button{background:var(--c);color:var(--k);min-height:46px;padding:0;font-size:17px;box-shadow:inset 0 -4px 0 #0003,0 0 0 1px #0004;position:relative}
+.pal button{min-height:46px;padding:0;font-size:17px;box-shadow:0 0 0 1px #0006;position:relative;display:grid;place-items:center}
 .pal button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:2px}
 .pal i{position:absolute;right:5px;top:0;font-style:normal;font-size:14px;color:#e8402c}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .his{display:grid;gap:4px;font-size:13px}
 .his div{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.his span{width:22px;height:22px;border-radius:6px;background:var(--c);color:var(--k);display:grid;place-items:center;font-size:13px;box-shadow:0 0 0 1px #0004}
+.his span{width:22px;height:22px;border-radius:6px;position:relative;display:grid;place-items:center;font-size:13px;box-shadow:0 0 0 1px #8886}
 .menu{display:grid;gap:10px}
 input{font:inherit;font-size:17px;color:inherit;background:var(--soft);border:2px solid transparent;border-radius:14px;min-height:48px;padding:8px 14px;width:100%}input:focus{outline:0;border-color:var(--hot)}
-.err{color:var(--hot)}
+.err{color:light-dark(#d8321f,#ff8a78)}
 .seat{display:grid;gap:4px;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;align-content:start}.seat b{font-size:16px;overflow-wrap:anywhere}.seat button{background:var(--panel);min-height:44px;font-size:14px}
 #clk{float:right;font-size:18px;color:var(--hot)}
-.qr{background:#fff;border-radius:14px;padding:10px;width:min(46cqw,40vh,190px);line-height:0}.qr svg{width:100%;height:auto}
+.qr{background:#fff;border-radius:14px;padding:4px;width:min(46cqw,40vh,190px);line-height:0}.qr img{border-radius:8px;width:100%;height:auto}
 #lob{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:0 12px 48px}#lob .big{font-size:44px;letter-spacing:4px}#lob p{margin:0;font-size:14px}
 dialog{border:0;border-radius:20px;padding:22px;width:min(92vw,480px);max-height:86vh;overflow:auto;background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:#0a1826b0}
@@ -164,28 +165,30 @@ const $=i=>document.getElementById(i),panel=$('panel'),shout=$('shout');
 const GAMES={daruma:{name:'だるま読み合い対決',info:'2人対戦＋観戦。NGブロックを避けて、だるまを下まで落とす'}};
 let S=null,pick=null,mode='hit',cover=false,run=0,prev='',veil=false,net=null,held=null,view='',err='',want='';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),nm=q=>esc(S.names[q]);
-const sty=c=>`--c:${COL[c][1]};--k:${COL[c][2]}`;
+const pic=x=>'data:image/svg+xml,'+encodeURIComponent(x),NS='xmlns="http://www.w3.org/2000/svg"';
+const CHIP=COL.map(([n,c,k])=>`<img class="bg" alt="" src="${pic(`<svg ${NS} viewBox="0 0 100 40" width="100" height="40" preserveAspectRatio="none"><path fill="${c}" d="M0 0h100v40H0z"/><path fill="#fff" fill-opacity=".3" d="M0 0h100v4H0z"/><path fill-opacity=".22" d="M0 34h100v6H0z"/></svg>`)}"><img class="ch" alt="${n}" src="${pic(`<svg ${NS} viewBox="0 0 24 24" width="24" height="24"><text x="12" y="19.5" text-anchor="middle" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans CJK JP,sans-serif" font-weight="700" font-size="21" fill="${k}">${n}</text></svg>`)}">`);
+const FACE={};
 const later=(f,ms)=>{const r=run;setTimeout(()=>r===run&&f(),ms)};
 let sk=0;const hide=ms=>{const k=sk;later(()=>k===sk&&say(''),ms)};
 const say=(a,b='')=>{sk++;shout.className='big';shout.innerHTML=a+(b?`<small>${b}</small>`:'');void shout.offsetWidth;if(a)shout.className='big on'};
 const face=(q,st)=>{const a=q?'#2b49a8':'#d8321f',b=q?'#1d3480':'#a82014';
  const eye=x=>st==='win'?`<path d="M${x-7} 48q7-10 14 0" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>`:st==='bad'?`<path d="M${x-6} 41l12 9m0-9l-12 9" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>`:`<circle cx="${x}" cy="45" r="8" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="${x+(q?-2:2)}" cy="46" r="4" fill="#1b1b1b"/>`;
- return `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 3C82 3 97 27 97 52 97 77 84 91 50 91S3 77 3 52C3 27 18 3 50 3Z" fill="${a}"/><path d="M97 52C97 77 84 91 50 91S6 79 3 58C22 82 72 84 90 26 95 34 97 43 97 52Z" fill="${b}"/><path d="M50 22c10-8 33-2 33 22S66 66 50 66 17 66 17 44 40 14 50 22Z" fill="#fbe3c8"/><path d="M23 33q10-10 21 0M56 33q11-10 21 0" fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round"/>${eye(35)}${eye(65)}<path d="${st==='bad'?'M42 60q8-7 16 0':'M42 57q8 6 16 0'}" fill="none" stroke="#a82014" stroke-width="4" stroke-linecap="round"/><path d="M36 76q14 9 28 0M42 83q8 4 16 0" fill="none" stroke="#f6c51d" stroke-width="4" stroke-linecap="round"/><path d="M20 20q9-11 22-12" fill="none" stroke="#fff8" stroke-width="5" stroke-linecap="round"/></svg>`};
+ return `<svg ${NS} viewBox="0 0 100 92" width="100" height="92"><path d="M50 3C82 3 97 27 97 52 97 77 84 91 50 91S3 77 3 52C3 27 18 3 50 3Z" fill="${a}"/><path d="M97 52C97 77 84 91 50 91S6 79 3 58C22 82 72 84 90 26 95 34 97 43 97 52Z" fill="${b}"/><path d="M50 22c10-8 33-2 33 22S66 66 50 66 17 66 17 44 40 14 50 22Z" fill="#fbe3c8"/><path d="M23 33q10-10 21 0M56 33q11-10 21 0" fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round"/>${eye(35)}${eye(65)}<path d="${st==='bad'?'M42 60q8-7 16 0':'M42 57q8 6 16 0'}" fill="none" stroke="#a82014" stroke-width="4" stroke-linecap="round"/><path d="M36 76q14 9 28 0M42 83q8 4 16 0" fill="none" stroke="#f6c51d" stroke-width="4" stroke-linecap="round"/><path d="M20 20q9-11 22-12" fill="none" stroke="#fff8" stroke-width="5" stroke-linecap="round"/></svg>`};
 function tower(q,b,hp,st,aim){const el=$('t'+q);el.classList.toggle('aim',!!aim);el.style.setProperty('--n',b.length);
- if(!el.children.length)el.innerHTML=COL.map((c,i)=>`<div class="blk" data-c="${i}" style="${sty(i)};--fly:${q?'70vw':'-70vw'}">${c[0]}</div>`).join('')+'<div class="dar"></div><div class="tag"></div>';
+ if(!el.children.length)el.innerHTML=COL.map((c,i)=>`<div class="blk" data-c="${i}" style="--fly:${q?'70vw':'-70vw'}">${CHIP[i]}</div>`).join('')+'<div class="dar"></div><div class="tag"></div>';
  el.querySelectorAll('.blk').forEach(x=>{const c=+x.dataset.c,at=b.indexOf(c);x.classList.toggle('out',at<0);x.classList.toggle('pick',!!aim&&pick===c&&at>=0);if(at>=0)x.style.setProperty('--i',b.length-1-at)});
- el.querySelector('.dar').innerHTML=face(q,st);
+ el.querySelector('.dar').innerHTML=FACE[q+st]||=`<img alt="" src="${pic(face(q,st))}">`;
  const t=el.querySelector('.tag');t.textContent=S?S.names[q]:['1P','2P'][q];t.append(document.createElement('br'));const h=document.createElement('b');h.textContent='♥'.repeat(hp)+'♡'.repeat(MAX-hp);h.setAttribute('aria-label','ハート'+hp);t.append(h)}
 function scene(){for(const q of[0,1]){const p=S?S.p[q]:{b:[...COL.keys()],hp:2};const tgt=S&&S.phase!=='over'&&q===S.atk;
  tower(q,p.b,p.hp,S&&S.win!==null?(S.win===q?'win':'bad'):S&&S.last&&((S.last.k==='trap'&&q===S.atk)||(S.last.k==='seen'&&q!==S.atk))?'bad':'',tgt&&!cover)}}
-const pal=b=>`<div class="pal">${b.map(c=>`<button data-c="${c}" style="${sty(c)}" aria-pressed="${pick===c}">${COL[c][0]}${COL[c][3]?'<i>♥</i>':''}</button>`).join('')}</div>`;
-const his=()=>S.p.some(p=>p.his.length)?`<div class="his">${[0,1].map(q=>S.p[q].his.length?`<div>${nm(q)}が選んだNG：${S.p[q].his.slice(-8).map(c=>c===null?'<span style="--c:transparent;--k:inherit">無</span>':`<span style="${sty(c)}">${COL[c][0]}</span>`).join('')}</div>`:'').join('')}</div>`:'';
+const pal=b=>`<div class="pal">${b.map(c=>`<button data-c="${c}" aria-pressed="${pick===c}">${CHIP[c]}${COL[c][3]?'<i>♥</i>':''}</button>`).join('')}</div>`;
+const his=()=>S.p.some(p=>p.his.length)?`<div class="his">${[0,1].map(q=>S.p[q].his.length?`<div>${nm(q)}が選んだNG：${S.p[q].his.slice(-8).map(c=>c===null?'<span>無</span>':`<span>${CHIP[c]}</span>`).join('')}</div>`:'').join('')}</div>`:'';
 const human=q=>net?S.u[q]===net.uid:!(S.cpu&&q===1);
 const mine=()=>!net||S.u.includes(net.uid);
 const mem=u=>net?.r?.m?.[u],on=u=>!!mem(u)?.on;
 const wait=q=>net&&!on(S.u[q])?'<p class="err">接続が切れています。戻ってくるまで待ちます。</p>':net&&!mine()?'<p>観戦中</p>':'';
 const clk=()=>net&&net.r.timer?'<span id="clk"></span>':'';
-function draw(){scene();$('quit').hidden=!S&&!net&&(!view||!!held);$('solo').hidden=!net||!!S;$('back').hidden=!held;$('back').className=held?.r.game?'hot':'';$('back').textContent=held?.r.game?'部屋で対戦中・戻る':'部屋に戻る';$('quit').textContent=net?'部屋':'最初に戻る';$('exit').hidden=!net;const sel=!!net&&!S&&!GAMES[net.r.g];$('lob').hidden=!sel;$('help').hidden=!(S||view==='solo'||!DB_URL||net&&!sel);for(const q of[0,1])$('t'+q).hidden=sel;
+function draw(){scene();$('quit').hidden=!S&&!net&&(!view||!!held);$('solo').hidden=!net||!!S;$('back').hidden=!held;$('back').className=held?.r.game?'hot':'';$('back').textContent=held?.r.game?'部屋で対戦中・戻る':'部屋に戻る';$('quit').textContent=net?'部屋':'最初に戻る';const sel=!!net&&!S&&!GAMES[net.r.g];$('lob').hidden=!sel;$('help').hidden=!(S||view==='solo'||!DB_URL||net&&!sel);for(const q of[0,1])$('t'+q).hidden=sel;
  if(net&&!S)return sel?chooser():lobby();
  if(!S&&view==='net'){const nme=esc(get('name'));panel.innerHTML=`<h2>${want?`部屋 ${want} に入る`:'みんなの部屋'}</h2><input id="nm" maxlength="8" placeholder="名前（8文字まで）" aria-label="名前" value="${nme}" autocomplete="off">${want?'<button class="go" data-a="join">入る</button>':'<button class="go" data-a="make">部屋を作る</button><p>部屋番号で入る（QRを読んだら自動で入力されます）</p><div class="row"><input id="cd" inputmode="numeric" maxlength="4" placeholder="4桁の番号" aria-label="部屋番号"><button data-a="join">入る</button></div>'}<p class="err" role="alert">${esc(err)}</p>`;return}
  if(!S&&(view==='solo'||!DB_URL)){panel.innerHTML=`<h1 style="font-size:28px">${GAMES.daruma.name}</h1><p>NGを避けて、自分のだるまを先に下まで落とせ。</p><div class="menu"><button class="go" data-a="cpu">CPUと対戦</button><button data-a="two">1台で2人対戦（スマホを渡し合う）</button></div>`;return}
@@ -232,7 +235,7 @@ const choose=c=>{play('pick');pick=pick===c?null:c;draw()};
 new MutationObserver(()=>{if($('clk')&&!$('clk').textContent)net?.show?.()}).observe(panel,{childList:true});
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.dataset.g?setGame(b.dataset.g):b.dataset.sit?sit(+b.dataset.sit):b.dataset.free?net.ref.child('seats/'+b.dataset.free).remove():b.dataset.t?net.ref.child('timer').set(+b.dataset.t):b.dataset.c?choose(+b.dataset.c):act[b.dataset.a]?.()});
 $('scene').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b||!S||cover||S.sus)return;const q=+b.closest('.tower').id[1];if(q!==S.atk||!human(S.phase==='trap'?1-q:q)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
-$('quit').onclick=()=>net?sheet():S?act.solo():home();$('exit').onclick=()=>S&&S.phase!=='over'&&mine()?sheet():leave();$('solo').onclick=away;$('back').onclick=back;$('help').onclick=()=>$('rules').showModal();$('close').onclick=()=>$('rules').close();
+$('quit').onclick=()=>net?sheet():S?act.solo():home();$('solo').onclick=away;$('back').onclick=back;$('help').onclick=()=>$('rules').showModal();$('close').onclick=()=>$('rules').close();
 /* ---- オンライン部屋 ---- */
 const VER=3,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
 const get=k=>{try{return store.getItem('dz-'+k)||''}catch{return mem0[k]||''}},put=(k,v)=>{mem0[k]=v;try{store.setItem('dz-'+k,v)}catch{}};
@@ -297,7 +300,7 @@ function leave(){net.out=true;const{ref,r,uid:me}=net,playing=S&&S.phase!=='over
  else{const x={['m/'+me]:null};for(const q of[0,1])if(r.seats?.[q]===me)x['seats/'+q]=null;if(r.host===me)x.host=rest.sort((a,b)=>(on(b)-on(a))||r.m[a].j-r.m[b].j)[0];ref.update(x)}
  err='';cut()}
 const link=()=>location.href.split('#')[0]+'#'+net.code;
-const qr=()=>{const q=qrcode(0,'M');q.addData(link());q.make();return`<div class="qr" role="img" aria-label="部屋に入るQRコード">${q.createSvgTag({scalable:true,margin:2})}</div>`};
+const qr=()=>{const q=qrcode(0,'M');q.addData(link());q.make();return`<div class="qr" role="img" aria-label="部屋に入るQRコード"><img alt="" src="${pic(q.createSvgTag({cellSize:4,margin:16}))}"></div>`};
 const who=u=>esc(mem(u)?.name||'？')+(net.r.host===u?'（部屋主）':'')+(on(u)?mem(u)?.away?'・1台で遊び中':'':'・切断中');
 function chooser(){const r=net.r,host=r.host===net.uid;
  if($('lob').dataset.c!==net.code){$('lob').dataset.c=net.code;$('lob').innerHTML=qr()+`<p>カメラで読むか、番号を入力</p><div class="big">${net.code}</div>`}
