@@ -131,7 +131,7 @@ function tower(q,b,hp,st,aim){const el=$('t'+q);el.classList.toggle('aim',!!aim)
  if(!el.children.length)el.innerHTML=COL.map((c,i)=>`<div class="blk" data-c="${i}" style="${sty(i)};--fly:${q?'70vw':'-70vw'}">${c[0]}</div>`).join('')+'<div class="dar"></div><div class="tag"></div>';
  el.querySelectorAll('.blk').forEach(x=>{const c=+x.dataset.c,at=b.indexOf(c);x.classList.toggle('out',at<0);x.classList.toggle('pick',!!aim&&pick===c&&at>=0);if(at>=0)x.style.setProperty('--i',b.length-1-at)});
  el.querySelector('.dar').innerHTML=face(q,st);
- const t=el.querySelector('.tag');t.textContent=S?S.names[q]:['赤だるま','青だるま'][q];t.append(document.createElement('br'));const h=document.createElement('b');h.textContent='♥'.repeat(hp)+'♡'.repeat(MAX-hp);h.setAttribute('aria-label','ハート'+hp);t.append(h)}
+ const t=el.querySelector('.tag');t.textContent=S?S.names[q]:['1P','2P'][q];t.append(document.createElement('br'));const h=document.createElement('b');h.textContent='♥'.repeat(hp)+'♡'.repeat(MAX-hp);h.setAttribute('aria-label','ハート'+hp);t.append(h)}
 function scene(){for(const q of[0,1]){const p=S?S.p[q]:{b:[...COL.keys()],hp:2};const tgt=S&&S.phase!=='over'&&q===1-S.atk;
  tower(q,p.b,p.hp,S&&S.win!==null?(S.win===q?'win':'bad'):S&&S.last&&((S.last.k==='trap'&&q===S.atk)||(S.last.k==='seen'&&q!==S.atk))?'bad':'',tgt&&!cover)}}
 const pal=b=>`<div class="pal">${b.map(c=>`<button data-c="${c}" style="${sty(c)}" aria-pressed="${pick===c}">${COL[c][0]}${COL[c][3]?'<i>♥</i>':''}</button>`).join('')}</div>`;
@@ -233,7 +233,7 @@ const qr=()=>{const q=qrcode(0,'M');q.addData(link());q.make();return`<div class
 const who=u=>esc(mem(u)?.name||'？')+(net.r.host===u?'（部屋主）':'')+(on(u)?'':'・切断中');
 function lobby(){const r=net.r,me=net.uid,s=[0,1].map(q=>r.seats?.[q]),host=r.host===me,seat=s.indexOf(me),ok=s.every(u=>u&&on(u)&&mem(u).ready),w=Object.keys(r.m).filter(u=>!s.includes(u));
  if($('lob').dataset.c!==net.code){$('lob').dataset.c=net.code;$('lob').innerHTML=qr()+`<p>カメラで読むか、番号を入力</p><div class="big">${net.code}</div>`}
- panel.innerHTML=`<div class="row">${s.map((u,q)=>`<div class="seat">${['赤だるま','青だるま'][q]}<b>${u?who(u):'空き'}</b>${u?(mem(u)?.ready?'準備OK':'準備中'):`<button data-sit="${q}">ここに座る</button>`}${u&&!on(u)&&host?`<button data-free="${q}">席を空ける</button>`:''}</div>`).join('')}</div><p>観戦：${w.length?w.map(who).join('、'):'なし'}</p>
+ panel.innerHTML=`<div class="row">${s.map((u,q)=>`<div class="seat">${['1P','2P'][q]}<b>${u?who(u):'空き'}</b>${u?(mem(u)?.ready?'準備OK':'準備中'):`<button data-sit="${q}">ここに座る</button>`}${u&&!on(u)&&host?`<button data-free="${q}">席を空ける</button>`:''}</div>`).join('')}</div><p>観戦：${w.length?w.map(who).join('、'):'なし'}</p>
  ${host?`<div class="row seg">${[0,60,90].map(t=>`<button data-t="${t}" aria-pressed="${(r.timer||0)===t}">${t?t+'秒':'時間なし'}</button>`).join('')}</div>`:`<p>1手の制限時間：${r.timer?r.timer+'秒':'なし'}</p>`}
  ${seat>=0?`<div class="row"><button data-a="stand">観戦にまわる</button><button ${mem(me).ready?'':'class="go"'} data-a="ready">${mem(me).ready?'準備を取り消す':'準備OK'}</button></div>`:''}
  ${host?`<button class="go" data-a="begin" ${ok?'':'disabled'}>${ok?'対戦開始':'2人の準備待ち'}</button>`:ok?'<p>部屋主の開始を待っています。</p>':''}`}
