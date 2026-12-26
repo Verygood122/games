@@ -399,10 +399,11 @@ const B=(()=>{
   if(open){if(cw+full*(n-1)<=W){const x0=(W-cw-full*(n-1))/2;xs=es.map((_,i)=>x0+i*full)}else{const rest=(W-cw-full)/(n-2);let x=0;xs=es.map((_,i)=>{const y=x;x+=i===f?full:rest;return y});if(f===n-1)xs=es.map((_,i)=>i*(W-cw)/(n-1))}}
   else{const step=Math.min(37,(W-cw)/Math.max(1,n-1)),x0=(W-cw-step*(n-1))/2;xs=es.map((_,i)=>x0+i*step)}
   es.forEach((e,i)=>{const k=i-(n-1)/2,up=e.dataset.h===sel?12:open&&st&&i===f?6:0;e.style.zIndex=i+1;e.style.transform=`translate(${xs[i].toFixed(1)}px,${open?-up:Math.abs(k)*1.6-up}px) rotate(${open?0:(k*2.6).toFixed(1)}deg)`})}
+ const under=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#hd .cd');return c?[...$('hd').querySelectorAll('.cd')].indexOf(c):near(e.clientX)};
  const near=x=>{const r=$('hd').getBoundingClientRect(),p=x-r.left;let k=0;xs.forEach((v,i)=>{if(p>=v)k=i});return k};
  const choose1=i=>{const c=kinds()[i];if(!c)return;play('pick');sel=sel===c?null:c;foc=i;open=true;draw()};
- document.addEventListener('pointerdown',e=>{if(!is()||!$('hd'))return;if(!e.target.closest('#hd')){if(open&&!sel&&!e.target.closest('#panel')){open=false;lay()}return}st={x:e.clientX,first:!open,moved:false};open=true;foc=near(e.clientX);lay()});
- document.addEventListener('pointermove',e=>{if(!st||!$('hd'))return;if(Math.abs(e.clientX-st.x)>9)st.moved=true;const k=near(e.clientX);if(st.moved&&k!==foc){foc=k;lay()}});
+ document.addEventListener('pointerdown',e=>{if(!is()||!$('hd'))return;if(!e.target.closest('#hd')){if(open&&!sel&&!e.target.closest('#panel')){open=false;lay()}return}st={x:e.clientX,first:!open,moved:false};open=true;foc=under(e);lay()});
+ document.addEventListener('pointermove',e=>{if(!st||!$('hd'))return;if(Math.abs(e.clientX-st.x)>9)st.moved=true;const k=st.moved?under(e):foc;if(st.moved&&k!==foc){foc=k;lay()}});
  document.addEventListener('pointerup',()=>{if(!st)return;const t=st;st=null;if(!$('hd'))return;if(t.moved||!t.first)choose1(foc);else lay()});
  document.addEventListener('pointercancel',()=>{st=null;lay()});addEventListener('resize',()=>lay());
  function panelDraw(){panelBody();lay()}
