@@ -146,9 +146,8 @@ dialog h2{font-size:24px}dialog li{margin:7px 0;font-weight:500}dialog ul{paddin
 <ul id="ru-uniq">
 <li>全員が<b>1〜10の数字カード</b>を1枚ずつ持つ。使ったカードはもう使えない。</li>
 <li>毎ラウンド、<b>賞品</b>が1つ出る。全員同時に、こっそり1枚出す。</li>
-<li><b>同じ数字を出した人は全員アウト。</b>賞品には関われない。</li>
-<li><b>プラスの賞品</b>：残った中で一番<b>大きい</b>数字の人が点をもらう。</li>
-<li><b>マイナスの賞品</b>：残った中で一番<b>小さい</b>数字の人が引き取る。かぶった人は、引き取らずに済む。</li>
+<li><b>プラスの賞品</b>：<b>同じ数字を出した人は全員アウト。</b>残った中で一番<b>大きい</b>数字の人が点をもらう。</li>
+<li><b>マイナスの賞品</b>：一番<b>小さい</b>数字の人が引き取る。<b>かぶっていたら、その全員が引き取る。</b></li>
 <li>全員アウトなら、その点は次のラウンドの賞品に<b>足される</b>。</li>
 <li>賞品はプラス1〜8と、マイナス3・マイナス5が1回ずつ。出る順番は毎回変わる。</li>
 <li>10ラウンド終わって、点が一番高い人の勝ち。同点なら一緒に勝ち。</li>
@@ -246,13 +245,13 @@ function cpuBomb(s,lv=2){const me=s.turn,p=s.p[me],has=c=>p.hand.includes(c),cnt
  return['light']}
 /*BOMB-END*/
 /*UNIQ-ENGINE*/
-// かぶったらアウト：全員同時に1枚出す。かぶった数字は無効。プラスは残った中で一番大きい人、マイナスは一番小さい人が引き取る
+// かぶったらアウト：全員同時に1枚出す。プラスは、かぶった数字を無効にして残りの一番大きい人がもらう。マイナスは、一番小さい数字の人が（かぶっていても全員）引き取る。to はその人たち
 const newUniq=(names,cpus,seed,o=STD.uniq)=>{const R=Math.min(o.rounds,o.cards),M=Math.min(o.minus,R-1),q=mixUp([...Array(R-M).keys()].map(i=>i+1).concat([-5,-3,-4,-2].slice(0,M)),rng(seed));
  return{kind:'uniq',o,names,cpus,round:1,rounds:R,q,carry:0,phase:'pick',picks:names.map(()=>null),win:null,last:null,p:names.map(()=>({pts:0,hand:[...Array(o.cards).keys()].map(i=>i+1)}))}};
 const prize=s=>s.q[0]+s.carry;
 function putCard(s,i,c){const p=s.p[i];if(s.phase!=='pick'||!p||s.picks[i]!==null||!p.hand.includes(c))return false;s.picks[i]=c;p.hand=p.hand.filter(x=>x!==c);if(s.picks.every(x=>x!==null))settle(s);return true}
-function settle(s){const k=s.picks,v=prize(s),solo=k.filter(c=>k.indexOf(c)===k.lastIndexOf(c)),c=solo.length?Math[v<0?'min':'max'](...solo):0,to=c?k.indexOf(c):-1;
- s.last={round:s.round,picks:k,v,to};s.q.shift();if(to<0)s.carry=v;else{s.p[to].pts+=v;s.carry=0}
+function settle(s){const k=s.picks,v=prize(s),ok=v<0?k:k.filter(c=>k.indexOf(c)===k.lastIndexOf(c)),c=ok.length?Math[v<0?'min':'max'](...ok):0,to=k.flatMap((x,i)=>x===c?[i]:[]);
+ s.last={round:s.round,picks:k,v,to};s.q.shift();to.forEach(i=>s.p[i].pts+=v);s.carry=to.length?0:v;
  if(!s.q.length){const m=Math.max(...s.p.map(p=>p.pts));s.phase='over';s.win=s.p.flatMap((p,i)=>p.pts===m?[i]:[])}else{s.round++;s.picks=s.p.map(()=>null)}}
 // CPU。ほかの人が出した札はのぞかない。賞品の大きさに見合う札を基本に、強いCPUはみんなの出しそうな札を想像して選ぶ
 const lean=s=>{const v=Math.abs(prize(s)),a=s.q.map(Math.abs);return(a.filter(x=>x<v).length+(a.filter(x=>x===v).length-1)/2)/Math.max(1,a.length-1)};
@@ -260,7 +259,7 @@ const draw1=(h,f,w)=>{const g=(Math.random()+Math.random()+Math.random()-1.5)*2;
 const SHARP={hold:.8,heat:.8,wide:1.6};
 function cpuUniq(s,i,lv=2){const h=s.p[i].hand,f=lean(s);if(h.length===1)return h[0];if(lv===1)return Math.random()<.5?h[Math.floor(Math.random()*h.length)]:draw1(h,f,2.5);if(lv===2)return draw1(h,f,1.6);
  const v=prize(s),N=45,foe=s.p.map((p,j)=>j).filter(j=>j!==i),avg=s.q.reduce((a,b)=>a+Math.abs(b),0)/s.q.length,sc=h.map((_,k)=>-SHARP.hold*avg*k/(h.length-1));
- for(let t=0;t<N;t++){const k=foe.map(j=>draw1(s.p[j].hand,f,SHARP.wide)),solo=k.filter(c=>k.indexOf(c)===k.lastIndexOf(c));h.forEach((c,x)=>{if(k.includes(c))return;if(v<0?!solo.some(y=>y<c):!solo.some(y=>y>c))sc[x]+=v/N})}
+ for(let t=0;t<N;t++){const k=foe.map(j=>draw1(s.p[j].hand,f,SHARP.wide)),solo=k.filter(c=>k.indexOf(c)===k.lastIndexOf(c));low=Math.min(...k);h.forEach((c,x)=>{if(v<0?c<=low:!k.includes(c)&&!solo.some(y=>y>c))sc[x]+=v/N})}
  const m=Math.max(...sc),w=sc.map(x=>Math.exp((x-m)/SHARP.heat));let z=Math.random()*w.reduce((a,b)=>a+b,0);for(let x=0;x<h.length;x++)if((z-=w[x])<0)return h[x];return h.at(-1)}
 /*UNIQ-END*/
 {
@@ -350,7 +349,7 @@ const SHOW={
  // 点火してセーフ → 強制で押しつける → ドカン！脱落 → 攻撃でもう1回ドカン！
  bomb(){const s=newBomb(['1P','2P','3P','4P'],[2,2,2,2],1);s.turn=Math.floor(Math.random()*4);const a=s.turn,b=nextOf(s,a),c=nextOf(s,b),d=nextOf(s,c);[[a,2],[b,1],[c,3],[d,1]].forEach(([i,hp])=>s.p[i].hp=hp);s.p[a].hand=['force'];s.p[c].hand=['atk'];s.q=[0,1,1,1,0,0,1,0];
   return{s,plan:[['light'],['card','force'],['light'],['card','atk',d]]}},
- // 一番大きい2人がかぶって、3番目の人が横取り → マイナスは一番小さい人が引き取る
+ // 一番大きい2人がかぶって、3番目の人が横取り → マイナスは一番小さい2人がかぶって、2人とも引き取る
  uniq(){const s=newUniq(['1P','2P','3P','4P'],[2,2,2,2],1),sh=a=>mixUp(a,Math.random);[4,6,2,5].forEach((v,i)=>s.p[i].pts=v);return{s,plan:[[7,sh([9,9,6,3])],[-5,sh([2,2,8,4])]]}}};
 function demoNext(){demo=(demo+1)%Object.keys(GAMES).length;const g=Object.keys(GAMES)[demo];D={g,pick:null,...SHOW[g]()};
  if(calmDemo)dlater(demoSwap,9000);else dlater(demoStep,900)}
@@ -526,13 +525,13 @@ const U=(()=>{
   if(root().dataset.v!==top){root().dataset.v=top;root().innerHTML=`<div id="uz">${top}</div><div id="ug"></div>`}
   $('uz').className=rv?'mute':'';const g=$('ug');g.style.setProperty('--k',k);g.style.setProperty('--r',rows);
   g.innerHTML=[...Array(n).keys()].map(i=>{const c=l?l.picks[i]:over?null:S?.picks[i]??null,up=l&&rv.open.includes(c),dup=up&&rv.dup.includes(c),key=(S?.id||0)+':'+(l?l.round:S?.round)+':'+i+(up?'u':'d'),fresh=c!==null&&!mark.has(key);if(c!==null)mark.add(key);
-   const got=rv?.end&&l.to===i,win=over&&S.win.includes(i),pts=S?S.p[i].pts-(l&&!rv.end&&l.to===i?l.v:0):0;
+   const got=rv?.end&&l.to.includes(i),win=over&&S.win.includes(i),pts=S?S.p[i].pts-(l&&!rv.end&&l.to.includes(i)?l.v:0):0;
    return`<div class="us${i===m?' me':''}${dup?' dup':''}${up&&rv.lead===c&&!dup&&!rv.end?' lead':''}${win||got&&l.v>=0?' top':''}${got&&l.v<0?' lose':''}"><div class="uc${c===null?over||!S?' blank':' none':''}">${c===null?over||!S?`<img alt="" src="${BACK}">`:'':`<img class="${fresh?up?'flip':'in':''}" alt="${up?c:'伏せたカード'}" src="${up?num(c,max):BACK}">`}</div><div class="ut">${esc(S?S.names[i]:seats[i]?label(seats[i]):(i+1)+'P')}<b>${pts<0?sg(pts):pts}点</b></div></div>`}).join('')}
  const mark=new Set;
  // みんなのカードをめくる。最後の1枚まで結果が分からない順番にする
  function reveal(l,lat,ms,paint,done,snd){const k=[...new Set(l.picks)].sort((a,b)=>l.v<0?b-a:a-b),quick=l.picks.length>5?.75:1,who=c=>l.picks.flatMap((x,i)=>x===c?[esc(l.names[i])]:[]);rv={l,open:[],dup:[],lead:0,end:false};say('オープン！');paint();
-  const turn=j=>{if(j===k.length)return lat(fin,ms*650);const c=k[j],w=who(c),dup=w.length>1;rv.open.push(c);if(dup){rv.dup.push(c);if(snd)play('dud');say('かぶり！',c+'は無効（'+(w.length>3?w.length+'人':w.join('・'))+'）')}else{rv.lead=c;if(snd)play('card');say(c,w[0])}paint();lat(()=>turn(j+1),ms*quick*(dup?1500:j>=k.length-2?1150:800))};
-  const fin=()=>{rv.end=true;const t=l.to;if(t<0){if(snd)play('miss');say('全員アウト！',l.final?'この賞品はなくなった':sg(l.v)+'点は次に足される')}else{if(snd)play(l.v<0?'trap':'safe');say(sg(l.v)+'点',esc(l.names[t])+(l.v<0?'が引き取った':'がもらった'))}paint();lat(()=>{rv=null;done()},ms*2000)};
+  const turn=j=>{if(j===k.length)return lat(fin,ms*650);const c=k[j],w=who(c),dup=w.length>1&&l.v>=0,ws=w.length>3?w.length+'人':w.join('・');rv.open.push(c);if(dup){rv.dup.push(c);if(snd)play('dud');say('かぶり！',c+'は無効（'+ws+'）')}else{rv.lead=c;if(snd)play('card');say(c,ws)}paint();lat(()=>turn(j+1),ms*quick*(w.length>1?1500:j>=k.length-2?1150:800))};
+  const fin=()=>{rv.end=true;const t=l.to;if(!t.length){if(snd)play('miss');say('全員アウト！',l.final?'この賞品はなくなった':sg(l.v)+'点は次に足される')}else{if(snd)play(l.v<0?'trap':'safe');say(sg(l.v)+'点',(t.length>3?t.length+'人':t.map(i=>esc(l.names[i])).join('・'))+(l.v<0?'が引き取った':'がもらった'))}paint();lat(()=>{rv=null;done()},ms*2000)};
   lat(()=>turn(0),ms*1000)}
  const after=()=>{if(S.phase==='over'){const w=S.win,m=me();say(w.length>1?'同点で勝ち！':nm(w[0])+'の勝ち！',w.length>1?w.map(nm).join('・'):S.p[w[0]].pts+'点');play(m>=0&&!w.includes(m)?'lose':'win');draw();return}
   const v=prize(S);say('ラウンド'+S.round,(S.carry?'持ち越しを足して ':'')+sg(v)+'点');draw();const k=sk;later(()=>{if(k===sk)say('');draw()},1300*TENSE);flow()};
@@ -552,7 +551,7 @@ const U=(()=>{
   if(over){const boss=mine()||net?.r.host===net?.uid,rk=S.p.map((p,i)=>i).sort((a,b)=>S.p[b].pts-S.p[a].pts);panel.innerHTML=`<h2>${S.win.map(nm).join('・')}の勝ち！</h2><ol class="rk">${rk.map(i=>`<li value="${1+S.p.filter(p=>p.pts>S.p[i].pts).length}">${nm(i)}　${S.p[i].pts<0?sg(S.p[i].pts):S.p[i].pts}点</li>`).join('')}</ol>${boss?`<div class="row"><button data-a="${net?'lobby':'solo'}">最初に戻る</button><button class="go" data-a="again">もう一回</button></div>`:'<p>対戦した人が次を選びます。</p>'}`;return}
   const rd=l?l.round:S.round,mineC=m<0?null:l?l.picks[m]:S.picks[m],hand=m<0?[]:S.p[m].hand,todo=l?[]:S.picks.flatMap((c,i)=>c===null?[i]:[]),off=net?todo.filter(i=>!S.cpus[i]&&!on(S.u[i])):[],can=m>=0&&!l&&mineC===null,last1=can&&hand.length===1&&S.round>1;
   const q=l?S.q:S.q.slice(1),list=[...q].sort((a,b)=>b-a);
-  panel.innerHTML=`<h2>${can&&!last1?clk():''}ラウンド${rd} / ${S.rounds}</h2><p>${l?'カードをめくっています。':last1?'最後の1枚を自動で出します。':can?(prize(S)<0?'小さい数字ほど危ない。かぶれば逃げられる。':'大きい数字が勝ち。ただし、かぶったら無効。'):todo.length?`あと${todo.length}人が選んでいます。`:''}</p>
+  panel.innerHTML=`<h2>${can&&!last1?clk():''}ラウンド${rd} / ${S.rounds}</h2><p>${l?'カードをめくっています。':last1?'最後の1枚を自動で出します。':can?(prize(S)<0?'一番小さいと引き取る。かぶっても逃げられない。':'大きい数字が勝ち。ただし、かぶったら無効。'):todo.length?`あと${todo.length}人が選んでいます。`:''}</p>
   ${m<0?net?'<p>観戦中</p>':'':`<div class="un${can?'':' wait'}">${[...Array(S.o.cards).keys()].map(i=>i+1).map(c=>`<button data-u="${c}" aria-label="${c}${hand.includes(c)?'':'（使用済み）'}" aria-pressed="${can?sel===c:mineC===c}" ${hand.includes(c)?'':'disabled'}><img alt="" src="${num(c,S.o.cards)}"></button>`).join('')}</div>`}
   ${off.length?`<p class="err">${off.map(nm).join('・')}の接続が切れています。戻ってくるまで待ちます。</p>`:''}
   ${can?`<button class="go" data-a="uput" ${sel===null||last1?'disabled':''}>${sel===null?'カードを選ぶ':sel+'を出す'}</button>`:mineC!==null&&m>=0?`<p><b>自分が出した数字：${mineC}</b></p>`:''}
@@ -579,7 +578,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
 $('scene').addEventListener('click',e=>{const am=e.target.closest('.aimable');if(am)return B.to(+am.dataset.pl);const b=e.target.closest('.blk');if(!b||!S||B.is()||cover||S.sus)return;const q=+b.closest('.tower').id[1];if(q!==S.atk||!human(S.phase==='trap'?1-q:q)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
 $('quit').onclick=()=>net?sheet():S?act.solo():game1?(game1='',draw()):home();$('solo').onclick=away;$('code').onclick=()=>{if(GAMES[net?.r.g])admG=net.r.g;admMenu()};$('back').onclick=back;$('help').onclick=()=>{for(const k in GAMES)$('ru-'+k).hidden=k!==nowGame();$('rules').showModal();$('rules').scrollTop=0};$('close').onclick=()=>$('rules').close();
 /* ---- オンライン部屋 ---- */
-const VER=8,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
+const VER=9,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
 const get=k=>{try{return store.getItem('dz-'+k)||''}catch{return mem0[k]||''}},put=(k,v)=>{mem0[k]=v;try{store.setItem('dz-'+k,v)}catch{}};
 const uid=()=>{let u=get('uid');if(!u){u='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');put('uid',u)}return u};
 const js=u=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>ng(Error('load'));document.head.append(e)});
@@ -595,7 +594,7 @@ const setOpt=(k,v)=>{const a=saved(),o={...a[admG]};if(v===STD[admG][k])delete o
 async function checkCode(t){const e=new TextEncoder,k=await crypto.subtle.importKey('raw',e.encode(t.normalize('NFKC').trim().toUpperCase()),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(LOCK.salt),iterations:150000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===LOCK.hash}
 // 今の設定で、CPU同士をまとめて戦わせて勝率を見る
 function simulate(){const o=opts(admG),N=1000;if(admG==='uniq'){const lv=admLv.filter(Boolean);if(lv.length<2)return'CPUを2人以上にしてください';const w=lv.map(()=>0),P=lv.map(()=>0);let C=0,T=0;
-  for(let g=0;g<N;g++){const s=newUniq(lv.map(()=>''),lv,Math.floor(Math.random()*1e9),o);while(s.phase==='pick'){const k=lv.map((l,i)=>cpuUniq(s,i,l));k.forEach((c,i)=>putCard(s,i,c));if(s.last.to<0)C++}s.win.forEach(i=>w[i]+=1/s.win.length);if(s.win.length>1)T++;s.p.forEach((p,i)=>P[i]+=p.pts)}
+  for(let g=0;g<N;g++){const s=newUniq(lv.map(()=>''),lv,Math.floor(Math.random()*1e9),o);while(s.phase==='pick'){const k=lv.map((l,i)=>cpuUniq(s,i,l));k.forEach((c,i)=>putCard(s,i,c));if(!s.last.to.length)C++}s.win.forEach(i=>w[i]+=1/s.win.length);if(s.win.length>1)T++;s.p.forEach((p,i)=>P[i]+=p.pts)}
   return`${N}試合の結果\n${lv.map((l,i)=>`CPU${i+1}（${LEVEL[l]}）：勝率 ${(w[i]/N*100).toFixed(1)}%・平均 ${(P[i]/N).toFixed(1)}点`).join('\n')}\n1試合の平均：持ち越し ${(C/N).toFixed(1)}回\n同点で終わった試合：${(T/N*100).toFixed(1)}%`}
  if(admG==='bomb'){const lv=admLv.filter(Boolean);if(lv.length<2)return'CPUを2人以上にしてください';const w=lv.map(()=>0);let R=0,L=0,T=0,cap=0;
   for(let g=0;g<N;g++){const s=newBomb(lv.map(()=>''),lv,Math.floor(Math.random()*1e9),o),r=rng(Math.floor(Math.random()*1e9));let t=0;while(s.phase!=='over'&&t++<1500){const m=cpuBomb(s,lv[s.turn]);if(m[0]==='light'){light(s,r);L++}else if(m[0]==='pass')passOn(s);else useCard(s,m[1],m[2],r)}if(s.phase==='over')w[s.win]++;else cap++;R+=s.round;T+=t}
@@ -654,6 +653,8 @@ function cut(){admReset();db.ref('.info/connected').off('value',net.con);net.ref
 function away(){if(!net||S)return;const n=net;clearInterval(n.tick);n.ref.child('m/'+n.uid).update({ready:null,away:true});const g=n.r.g;held=n;net=null;home();view='solo';game1=GAMES[g]?g:'';draw()}
 function back(){if(!held)return;const n=held;home();held=null;net=n;n.pg=null;n.ref.child('m/'+n.uid+'/away').remove();room(n.r)}
 function room(v){if(held){if(v&&v.host&&v.m?.[held.uid]){held.r=v;net=held;hostCheck();net=null;if(S)$('back').className=v.game?'hot':'',$('back').textContent=v.game?'部屋で対戦中・戻る':'部屋に戻る';else draw();return}net=held;held=null}
+ // 最初の画面の見せ場は、試合を受け取る前に片付ける（後だと、始まった試合の表示まで消してしまう）
+ demoStop();
  if(!net||net.out)return;if(!v||!v.host||!v.m?.[net.uid]){err='部屋がなくなりました';return cut()}
  const o=net.r;if(o&&o!==v){const n=x=>Object.keys(x.m||{}).length;if(n(v)>n(o))play('join')}
  net.r=v;hostCheck();if($('sheet').open)sheet();
