@@ -97,8 +97,12 @@ input{font:inherit;font-size:17px;color:inherit;background:var(--soft);border:2p
 .bg-b #shout{top:38%}.tense2 #shout{top:6%}
 .pips{display:flex;gap:3px}.pips i{flex:0 1 12px;aspect-ratio:1;border-radius:50%;background:var(--soft);box-shadow:inset 0 0 0 2px #8899a8}.pips .h{background:#d8321f;box-shadow:none}
 #panel .cnt{font-size:14px}.cnt b{font-size:17px;font-weight:900}.cnt .r{color:light-dark(#d8321f,#ff8a78)}
-#app.cmp{min-height:500px}#app.cmp #bar{padding:3px 8px}#app.cmp #bar button{min-height:40px}#app.cmp #scene{min-height:220px}#panel.bp{min-height:0;height:calc(252px + env(safe-area-inset-bottom,0px));gap:7px;padding-top:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}#panel.bp h2{font-size:18px;display:flex;align-items:baseline;gap:8px}#panel.bp h2 .cnt{margin-left:auto;font:500 13px "Zen Maru Gothic",sans-serif;white-space:nowrap}#panel.bp h2 .cnt b{font-size:16px}#panel.bp p{font-size:14px;line-height:1.35}#panel.bp .row button,#panel.bp>button{min-height:44px;padding-block:4px}#panel.bp .know{padding:4px 10px}#panel.bp .rk{font-size:15px;line-height:1.4}#panel.bp .cd{min-height:40px;font-size:14px}
-#panel.bp .hand{order:9;margin-top:auto}.lv button{padding:4px;min-height:40px;font-size:14px}.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.cd{padding:4px;font-size:15px;color:#fff;min-height:46px;background:#a62a1c}.cd.y{background:#8a6100}.cd.k{background:#1d2129;box-shadow:inset 0 0 0 2px #e4502f}.cd[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:2px}.cd:disabled{opacity:.6}
+#app.cmp{min-height:500px}#app.cmp #bar{padding:3px 8px}#app.cmp #bar button{min-height:40px}#app.cmp #scene{min-height:220px}#panel.bp{min-height:0;height:calc(262px + env(safe-area-inset-bottom,0px));gap:7px;padding-top:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}#panel.bp h2{font-size:17px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}#panel.bp h2 .nmx{overflow:hidden;text-overflow:ellipsis;line-height:1.35}#panel.bp h2 .cnt{margin-left:auto;font:500 13px "Zen Maru Gothic",sans-serif;white-space:nowrap}#panel.bp h2 .cnt b{font-size:16px}#panel.bp p{font-size:14px;line-height:1.35}#panel.bp .row button,#panel.bp>button{min-height:44px;padding-block:4px}#panel.bp .know{padding:4px 10px}#panel.bp .rk{font-size:15px;line-height:1.4}
+#panel.bp .hand{order:9;margin-top:auto}.lv button{padding:4px;min-height:40px;font-size:14px}.hand{position:relative;height:98px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#panel .hand>p{position:absolute;bottom:0}
+.cd{position:absolute;left:0;bottom:0;width:62px;height:88px;min-height:0;padding:0;border-radius:9px;background:none;transform-origin:50% 100%;transition:transform .2s cubic-bezier(.2,.9,.3,1.1)}.cd img{position:relative;display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(-1px 1px 1.5px #0007)}
+.cd.x2::before,.cd.x3::after{content:"";position:absolute;inset:0;border-radius:9px;background:#fff;box-shadow:0 0 0 1px #0005;transform:translate(3px,-3px)}.cd.x3::after{transform:translate(6px,-6px);z-index:-1}.cd.x3::before{z-index:0}
+.cd .n{position:absolute;left:1px;top:-12px;min-width:26px;padding:1px 5px;border-radius:99px;background:#14222e;color:#fff;font-size:13px;line-height:1.4;box-shadow:0 0 0 2px #fff}.cd.off img{opacity:.55}.cd[aria-pressed=true] img{filter:drop-shadow(0 0 0 #0000) drop-shadow(0 0 5px #ff7a3c) drop-shadow(0 0 2px #ff4a1f)}
+.cd.got{animation:got .45s cubic-bezier(.2,1.4,.5,1)}@keyframes got{from{translate:0 -90px;opacity:0;scale:1.4}}
 .know{background:light-dark(#dff3e4,#1f4a33);border-radius:12px;padding:8px 12px}.know.bad{background:light-dark(#fde0da,#5a231b)}.rk{margin:0;padding-left:1.6em;font-size:17px}.rk li:first-child{font-weight:900}
 .seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.s4 .seat{padding:7px 10px}
 #lob{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:0 12px 48px}#lob .big{font-size:44px;letter-spacing:4px}#lob p{margin:0;font-size:14px}
@@ -119,8 +123,8 @@ dialog h2{font-size:24px}dialog li{margin:7px 0;font-weight:500}dialog ul{paddin
 <ul id="ru-bomb">
 <li><b>最後の1人</b>まで残れば勝ち。体力は4。</li>
 <li>爆弾は24個。<b>火薬入り</b>は6個で、ラウンドが進むと8個、10個、12個と増える（その後は12個のまま）。順番は誰にも分からない。</li>
-<li>自分の番は、<b>最低1個は点火</b>する。火薬入りなら体力が1減る。1個点火したら次の人に回せる。もう1個点火してもよい。</li>
-<li><b>カード</b>は最初に4枚。体力が減ると1枚、ラウンドが変わると2枚もらえる。残りは持ち越し。</li>
+<li>自分の番は、<b>最低1個は点火</b>する。火薬入りなら体力が1減る。1個点火すると<b>パスカード</b>がもらえて、使うと次の人に回る（その番だけ）。もう1個点火してもよい。</li>
+<li><b>カード</b>は最初に4枚。どれも同じ確率で出る。体力が減ると1枚、ラウンドが変わると2枚もらえる。残りは持ち越し。</li>
 <li><b>赤のカード</b>（使うと番が終わる。点火しなくてよい）：スキップは次の人を飛ばす。リバースは逆回り。強制は、次の人がカードを使えなくなる。</li>
 <li><b>黄のカード</b>（1ターンに何度でも）：シャッフルは残りを混ぜ直す。予感は次の中身が自分だけ分かる。</li>
 <li><b>攻撃</b>：カードを選んでから、相手のキャラをタップ。爆弾を投げつける。結果に関係なく番が終わる。</li>
@@ -159,7 +163,8 @@ function cpuAct(s){const g=guess(s),me=s.p[s.atk],lo=g[0],hi=g.at(-1);
 // 爆弾ルーレット：q は残りの爆弾の順番（1=火薬入り）。先頭から順に点火していく
 const LOAD=[6,8,10,12],BOXN=24,LIFE=4;
 const CARD={skip:['スキップ','次の人を飛ばして、その次の人に回す。使うと番が終わる'],rev:['リバース','回る向きを逆にする。使うと番が終わる'],force:['強制','次の人はカードを使えず、点火するしかない。使うと番が終わる'],mix:['シャッフル','残りの爆弾の順番を混ぜ直す。何度でも使える'],peek:['予感','次の爆弾に火薬が入っているか、自分だけ分かる。何度でも使える'],atk:['攻撃','相手を1人選んで、次の爆弾を投げつける。使うと番が終わる']};
-const DECK=['skip','skip','skip','rev','rev','rev','force','force','force','mix','mix','mix','peek','peek','peek','peek','atk','atk'];
+const DECK=Object.keys(CARD); // どのカードも同じ確率で出る
+const PASS=['パス','次の人に回す。点火した番だけもらえる'],info=c=>c==='pass'?PASS:CARD[c];
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mixUp=(q,r)=>{for(let i=q.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[q[i],q[j]]=[q[j],q[i]]}return q};
 const give=(p,n,r)=>{while(n--)p.hand.push(DECK[Math.floor(r()*DECK.length)])};
@@ -367,35 +372,57 @@ const B=(()=>{
   if(!anim){S=g;busy=false;if(!l){say(nm(S.turn)+'から');play('start');hide(1500)}else if(S.phase==='over')say(nm(S.win)+'の勝ち！');else say('');return ready()}
   if(l.k==='light'||l.k==='atk'){const quick=isCpu(l.to)&&l.k==='light',ms=(quick?1000:l.dur)*TENSE;S=old;S.sus=l;$('scene').classList.add('tense2');draw();say(l.k==='atk'?'攻撃！':'点火',l.k==='atk'?nm(l.by)+' → '+nm(l.to):nm(l.to));hide(1100);play('fuse',ms/1000,!quick&&old.p[l.to].hp===1);
    return burnShow(l,ms,()=>{hush();$('scene').classList.remove('tense2');S=g;if(net)net.pg=null;draw();blast(l)})}
-  S=g;if(net)net.pg=null;draw();if(l.k==='pass'){busy=false;say('');return ready()}
+  S=g;if(net)net.pg=null;draw();if(l.k==='pass'){play('card');say('パス');return later(()=>{say('');busy=false;ready()},(isCpu(l.by)?450:700)*TENSE)}
   const c=CARD[l.c];play('card');say(c[0],l.c==='peek'?nm(l.by)+'だけが次の中身を見た':l.c==='mix'?'爆弾を混ぜ直した':l.c==='rev'?'逆回り！':l.c==='skip'?nm(l.to)+'を飛ばした':nm(l.to)+'はカード禁止');later(()=>{say('');busy=false;ready()},(isCpu(l.by)?1300:1700)*TENSE)}
  function blast(l){if(l.hot){fx(BOOM,l.to);play('boom');say('ドカン！',l.dead?nm(l.to)+'が脱落':nm(l.to)+'の体力 −1・札 +1');$('scene').classList.add('quake');setTimeout(()=>$('scene').classList.remove('quake'),500)}else{fx(PUFF,l.to);play('dud');say('プスッ…','火薬なし。セーフ！')}
   later(()=>{const fin=()=>{busy=false;if(S.phase==='over'){say(nm(S.win)+'の勝ち！');play((net?S.u.includes(net.uid)&&S.u[S.win]!==net.uid:S.cpus.some(Boolean)&&S.win!==0)?'lose':'win');draw()}else{say('');ready()}};
    if(l.round&&S.phase!=='over'){say('ラウンド'+l.round,`火薬入り ${hotLeft(S)}個・全員に札 +2`);play('start');later(fin,2400*TENSE)}else fin()},(l.hot?1900:1400)*TENSE)}
  // 番の人が操作できる状態にする
  let holder=-1;
- function ready(){if(!net&&!S.cpus.some(Boolean)&&S.phase!=='over'&&holder!==S.turn&&S.p.length>1){cover={q:S.turn}}draw();flow()}
+ function ready(){if(!net&&!S.cpus.some(Boolean)&&S.phase!=='over'&&holder!==S.turn&&S.p.length>1){cover={q:S.turn}}if(S.phase==='act'&&!cover&&S.lit&&mySeat()===S.turn&&ctl(S.turn)){sel='pass';open=true}else open=false;draw();flow()}
  function act(fn){if(busy||!is()||S.phase!=='act')return;const seed=Math.floor(Math.random()*1e9);
   if(net){go(s=>fn(s,rng(seed)));return}const old=JSON.parse(JSON.stringify(S));if(fn(S,rng(seed)))recv(old,S,true)}
  const mv=m=>act((s,r)=>m[0]==='light'?light(s,r):m[0]==='pass'?passOn(s):useCard(s,m[1],m[2],r));
  function flow(){clearInterval(net?.tick);if(!is()||busy||cover||S.phase!=='act')return;if(isCpu(S.turn))return runs()&&later(()=>S&&S.phase==='act'&&mv(cpuBomb(S,S.cpus[S.turn])),900);
   if(!net||!ctl(S.turn)||!net.r.timer)return;let left=net.r.timer;const show=()=>{const e=$('clk');if(e)e.textContent=left+'秒'};net.show=show;show();net.tick=setInterval(()=>{left--;if(left<=5&&left>0)play('hurry');show();if(left<=0){clearInterval(net.tick);mv([S.lit?'pass':'light'])}},1000)}
- const pips=()=>{const h=hotLeft(S),n=S.q.length;return`<div class="pips" role="img" aria-label="残り${n}個、火薬入り${h}個">${'<i class="h"></i>'.repeat(h)}${'<i></i>'.repeat(n-h)}</div>`},cnt=()=>`<span class="cnt">R${S.round}　残り<b>${S.q.length}</b>　火薬入り<b class="r">${hotLeft(S)}</b></span>`;
- function hand(q,can){const h=S.p[q].hand,ks=Object.keys(CARD).filter(c=>h.includes(c));return`<div class="hand">${ks.map(c=>{const n=h.filter(x=>x===c).length;return`<button class="cd ${c==='atk'?'k':c==='mix'||c==='peek'?'y':'r'}" data-h="${c}" aria-pressed="${sel===c}" ${can?'':'disabled'}>${CARD[c][0]}${n>1?` ×${n}`:''}</button>`}).join('')||'<p>カードなし</p>'}</div>`}
- function panelDraw(){panel.classList.add('bp');const T=nm(S.turn),me=mySeat(),mineTurn=me===S.turn&&ctl(S.turn);
-  if(cover){panel.innerHTML=`<h2>${nm(cover.q)}に渡してください${cnt()}</h2>${pips()}<p>手札は自分だけが見ます。</p><button class="go" data-a="bgot">受け取った</button>`;return}
-  if(S.sus){panel.innerHTML=`<h2>${nm(S.sus.to)}の目の前に爆弾…${cnt()}</h2>${pips()}<p>火薬が入っているか、いないか。</p>${me>=0&&(net||S.cpus.some(Boolean))?hand(me,false):''}`;return}
+ const pips=()=>{const h=hotLeft(S),n=S.q.length;return`<div class="pips" role="img" aria-label="残り${n}個、火薬入り${h}個">${'<i class="h"></i>'.repeat(h)}${'<i></i>'.repeat(n-h)}</div>`},cnt=()=>`<span class="cnt">ラウンド${S.round}　残り<b>${S.q.length}</b>　火薬入り<b class="r">${hotLeft(S)}</b></span>`;
+ // カードの絵。重なっても左端の名前が読めるように、名前は縦書きで左に置く
+ const INK={skip:'#c8371f',rev:'#c8371f',force:'#c8371f',mix:'#a87400',peek:'#a87400',atk:'#1d2129',pass:'#2c7d4a'};
+ const ICON={skip:'<path d="M-15-13L0 0l-15 13zM1-13L16 0 1 13z"/>',rev:'<path d="M-14-3a14 14 0 0 1 24-8l5-5 1 16-16-1 5-5a8.500 8.500 0 0 0-13 3zM14 3a14 14 0 0 1-24 8l-5 5-1-16 16 1-5 5a8.500 8.500 0 0 0 13-3z"/>',force:'<path d="M-4.500-17h9l-2 22h-5z"/><circle cy="12.500" r="4.500"/>',mix:'<path d="M-16-10h7L5 6h2V1l10 8.500L7 18v-5H2L-12-3h-4zM-16 13h7l5-6-4-5-6 4h-2zM2-3l4 4h1v5L17-2.500 7-11v5H2L-1-3z"/>',peek:'<path fill-rule="evenodd" d="M-17 0C-9-13 9-13 17 0 9 13-9 13-17 0zM0-7.500a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15z"/><circle r="3.800"/>',atk:'<circle cx="-2" cy="4" r="11.500"/><path d="M3-8l6-6 4 4-6 6zM12-15l5-3-2 6z"/>',pass:'<path d="M-15-5H2v-9L16 0 2 14V5h-17z"/>'};
+ const FACES={},cardImg=c=>FACES[c]||=pic(`<svg ${NS} viewBox="0 0 62 88" width="62" height="88"><rect x=".5" y=".5" width="61" height="87" rx="8.500" fill="#fffdf6" stroke="#0004"/><rect x="4" y="4" width="54" height="80" rx="5.500" fill="${INK[c]}"/><path d="M58 40v38.500a5.500 5.500 0 0 1-5.500 5.500H14z" fill="#000" fill-opacity=".14"/><g fill="#fff" transform="translate(41 46)">${ICON[c]}</g><g fill="#fff" font-family="Hiragino Maru Gothic ProN,Hiragino Sans,Noto Sans CJK JP,sans-serif" font-weight="700" font-size="13" text-anchor="middle">${[...info(c)[0]].map((x,i)=>x==='ー'?`<text transform="translate(14 ${21+i*13.2}) rotate(90)" x="-4.500" y="4.500">ー</text>`:`<text x="${'ッャュョ'.includes(x)?15.5:14}" y="${(20+i*13.2-('ッャュョ'.includes(x)?1.5:0)).toFixed(1)}">${x}</text>`).join('')}</g></svg>`);
+ let open=false,foc=0,xs=[],st=null,had='';
+ const kinds=()=>[...document.querySelectorAll('#hd .cd')].map(e=>e.dataset.h);
+ function hand(q,can){const h=S.p[q].hand,ks=Object.keys(CARD).filter(c=>h.includes(c));if(!busy&&S.turn===q&&S.lit&&ctl(q))ks.push('pass');const key=h.length+(ks.at(-1)==='pass'?'p':'');
+  const out=`<div class="hand" id="hd">${ks.map(c=>{const n=c==='pass'?1:h.filter(x=>x===c).length;return`<button class="cd ${n>2?'x2 x3':n>1?'x2':''} ${can||c==='pass'?'':'off'} ${c==='pass'&&had!==key?'got':''}" data-h="${c}" aria-pressed="${sel===c}" aria-label="${info(c)[0]}${n>1?` ${n}枚`:''}"><img alt="" src="${cardImg(c)}">${n>1?`<span class="n">×${n}</span>`:''}</button>`}).join('')||'<p>カードなし</p>'}</div>`;had=key;return out}
+ // ふだんは少し重ねて持ち、触ると広がる。入りきらない時は、触っているカードのまわりだけ広げる
+ function lay(){const hd=$('hd');if(!hd)return;const es=[...hd.querySelectorAll('.cd')],n=es.length,W=hd.clientWidth,cw=62,full=cw+7;if(!n)return;const si=es.findIndex(e=>e.dataset.h===sel),f=Math.min(n-1,st?foc:si>=0?si:foc);
+  if(open){if(cw+full*(n-1)<=W){const x0=(W-cw-full*(n-1))/2;xs=es.map((_,i)=>x0+i*full)}else{const rest=(W-cw-full)/(n-2);let x=0;xs=es.map((_,i)=>{const y=x;x+=i===f?full:rest;return y});if(f===n-1)xs=es.map((_,i)=>i*(W-cw)/(n-1))}}
+  else{const step=Math.min(37,(W-cw)/Math.max(1,n-1)),x0=(W-cw-step*(n-1))/2;xs=es.map((_,i)=>x0+i*step)}
+  es.forEach((e,i)=>{const k=i-(n-1)/2,up=e.dataset.h===sel?12:open&&st&&i===f?6:0;e.style.zIndex=i+1;e.style.transform=`translate(${xs[i].toFixed(1)}px,${open?-up:Math.abs(k)*1.6-up}px) rotate(${open?0:(k*2.6).toFixed(1)}deg)`})}
+ const near=x=>{const r=$('hd').getBoundingClientRect(),p=x-r.left;let k=0;xs.forEach((v,i)=>{if(p>=v)k=i});return k};
+ const choose1=i=>{const c=kinds()[i];if(!c)return;play('pick');sel=sel===c?null:c;foc=i;open=true;draw()};
+ document.addEventListener('pointerdown',e=>{if(!is()||!$('hd'))return;if(!e.target.closest('#hd')){if(open&&!sel&&!e.target.closest('#panel')){open=false;lay()}return}st={x:e.clientX,first:!open,moved:false};open=true;foc=near(e.clientX);lay()});
+ document.addEventListener('pointermove',e=>{if(!st||!$('hd'))return;if(Math.abs(e.clientX-st.x)>9)st.moved=true;const k=near(e.clientX);if(st.moved&&k!==foc){foc=k;lay()}});
+ document.addEventListener('pointerup',()=>{if(!st)return;const t=st;st=null;if(!$('hd'))return;if(t.moved||!t.first)choose1(foc);else lay()});
+ document.addEventListener('pointercancel',()=>{st=null;lay()});addEventListener('resize',()=>lay());
+ function panelDraw(){panelBody();lay()}
+ function panelBody(){panel.classList.add('bp');const T=nm(S.turn),me=mySeat(),mineTurn=me===S.turn&&ctl(S.turn);
+  if(cover){panel.innerHTML=`<h2><span class="nmx">${nm(cover.q)}に渡してください</span></h2>${pips()}<p>手札は自分だけが見ます。</p><button class="go" data-a="bgot">受け取った</button>`;return}
+  if(S.sus){panel.innerHTML=`<h2><span class="nmx">${nm(S.sus.to)}に爆弾…</span>${cnt()}</h2>${pips()}<p>火薬が入っているか、いないか。</p>${me>=0&&(net||S.cpus.some(Boolean))?hand(me,false):''}`;return}
   if(S.phase==='over'&&!busy){const boss=mine()||net?.r.host===net?.uid,rk=[S.win,...S.out];panel.innerHTML=`<h2>${nm(S.win)}の勝ち！</h2><ol class="rk">${rk.map(i=>`<li>${nm(i)}</li>`).join('')}</ol>${boss?`<div class="row"><button data-a="${net?'lobby':'solo'}">最初に戻る</button><button class="go" data-a="again">もう一回</button></div>`:'<p>対戦した人が次を選びます。</p>'}`;return}
   const show=me>=0&&S.p[me].hp>0&&(net||S.cpus.some(Boolean)||!busy),off=net&&!on(S.u[S.turn])&&S.phase==='act'?'<p class="err">接続が切れています。戻ってくるまで待ちます。</p>':'';
-  if(busy||!mineTurn){panel.innerHTML=`<h2>${busy?'&nbsp;':T+'の番'}${cnt()}</h2>${pips()}${busy?'':off}${show?hand(me,false):net&&me>=0?'<p>脱落。最後まで見届けよう。</p>':net?'<p>観戦中</p>':''}`;return}
+  if(busy||!mineTurn){panel.innerHTML=`<h2><span class="nmx">${busy?'&nbsp;':T+'の番'}</span>${cnt()}</h2>${pips()}${busy?'':off}${show?(sel&&!busy?`<p>${info(sel)[0]}：${info(sel)[1]}</p>`:'')+hand(me,false):net&&me>=0?'<p>脱落。最後まで見届けよう。</p>':net?'<p>観戦中</p>':''}`;return}
   const k=S.know.includes(me)?`<p class="know ${S.q[0]?'bad':''}">予感：次の爆弾は<b>${S.q[0]?'火薬入り':'火薬なし'}</b></p>`:'',can=!S.forced;
-  let foot;if(sel&&can){foot=`<p>${sel==='atk'?'投げつける相手のキャラをタップ。':CARD[sel][1]}</p>`+(sel==='atk'?`<div class="row"><button data-a="bcancel">攻撃をやめる</button></div>`:`<div class="row"><button data-a="bcancel">やめる</button><button class="go" data-a="buse">${CARD[sel][0]}を使う</button></div>`)}
-  else foot=`<div class="row">${S.lit?'<button class="go" data-a="bpass">次の人に回す</button>':''}<button class="${S.lit?'':'go'}" data-a="blight">${S.lit?'もう1個点火':'点火する'}</button></div>`;
-  panel.innerHTML=`<h2>${T}の番${S.forced?'：強制！':''}${clk()}${cnt()}</h2>${pips()}${S.forced?'<p class="err">カードは使えません。点火するしかない。</p>':k}${hand(me,can)}${foot}`}
+  const fire=`<button class="${S.lit?'':'go'}" data-a="blight">${S.lit?'もう1個点火':'点火する'}</button>`;let foot;
+  if(sel==='pass')foot=`<p>点火したので、パスカードをもらった。</p><div class="row">${fire}<button class="go" data-a="bpass">パスを使う</button></div>`;
+  else if(sel==='atk'&&can)foot='<p>投げつける相手のキャラをタップ。</p><div class="row"><button data-a="bcancel">攻撃をやめる</button></div>';
+  else if(sel&&can)foot=`<p>${CARD[sel][1]}</p><div class="row"><button data-a="bcancel">やめる</button><button class="go" data-a="buse">${CARD[sel][0]}を使う</button></div>`;
+  else foot=`<div class="row">${fire}</div>`;
+  panel.innerHTML=`<h2><span class="nmx">${T}の番${S.forced?'：強制！':''}</span>${clk()}${cnt()}</h2>${pips()}${S.forced?'<p class="err">カードは使えません。点火するしかない。</p>':k}${hand(me,can)}${foot}`}
  function start(n,cpu){run++;calm();cfg={...cfg,n,cpu,lv:cfg?.lv||2};cover=false;holder=-1;busy=false;const s=newBomb([...Array(n).keys()].map(i=>cpu?(i?'CPU'+(n>2?i:''):'あなた'):(i+1)+'P'),[...Array(n).keys()].map(i=>cpu&&i>0?cfg.lv:0),Math.floor(Math.random()*1e9));recv(null,s,false)}
  const solo=()=>{const n=cfg?.n||4;cfg={lv:2,...cfg,n};return`<h1 style="font-size:28px">${GAMES.bomb.name}</h1><p>火薬入りはどれだ。最後の1人になるまで、爆弾を回せ。</p><div class="row seg">${[2,3,4].map(x=>`<button data-n="${x}" aria-pressed="${x===n}">${x}人</button>`).join('')}</div><p>CPUの強さ</p><div class="row seg">${[1,2,3].map(x=>`<button data-lv="${x}" aria-pressed="${x===cfg.lv}">${LEVEL[x]}</button>`).join('')}</div><div class="menu"><button class="go" data-a="bcpu">CPUと対戦</button><button data-a="btwo">1台で遊ぶ（スマホを渡し合う）</button>`};
  return{is,scene,recv,panel:panelDraw,start,solo,isBusy:()=>busy,stop:()=>{busy=false;sel=null;holder=-1;cancelAnimationFrame(raf);$('scene').classList.remove('tense2','quake');if($('fx'))$('fx').hidden=true},again:()=>start(cfg.n,cfg.cpu),setN:n=>{cfg={...cfg,n};draw()},setLv:lv=>{cfg={...cfg,lv};draw()},
-  pickCard:c=>{play('pick');sel=sel===c?null:c;draw()},to:i=>mv(['card','atk',i]),
+  pickCard:c=>choose1(kinds().indexOf(c)),to:i=>mv(['card','atk',i]),
   act:{bcpu:()=>start(cfg.n,true),btwo:()=>start(cfg.n,false),bgot:()=>{holder=S.turn;cover=false;draw();flow()},bcancel:()=>{sel=null;draw()},buse:()=>sel&&mv(['card',sel]),bpass:()=>mv(['pass']),blight:()=>mv(['light'])},flow}
 })();
 const home=()=>{run++;calm();B.stop();game1='';veil=false;view='';want='';S=null;cover=false;pick=null;say('');draw()};
@@ -409,7 +436,7 @@ document.addEventListener('click',e=>{unlock()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)ac.resume().catch(()=>{})});
 const choose=c=>{play('pick');pick=pick===c?null:c;draw()};
 new MutationObserver(()=>{if($('clk')&&!$('clk').textContent)net?.show?.()}).observe(panel,{childList:true});
-panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.dataset.g?setGame(b.dataset.g):b.dataset.sit?sit(+b.dataset.sit):b.dataset.free?net.ref.child('seats/'+b.dataset.free).remove():b.dataset.t?net.ref.child('timer').set(+b.dataset.t):b.dataset.c?choose(+b.dataset.c):b.dataset.h?B.pickCard(b.dataset.h):b.dataset.to?B.to(+b.dataset.to):b.dataset.n?B.setN(+b.dataset.n):b.dataset.lv?B.setLv(+b.dataset.lv):b.dataset.bot?setBot(b.dataset.bot):b.dataset.one?(view='solo',game1=b.dataset.one,draw()):act[b.dataset.a]?.()});
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.dataset.g?setGame(b.dataset.g):b.dataset.sit?sit(+b.dataset.sit):b.dataset.free?net.ref.child('seats/'+b.dataset.free).remove():b.dataset.t?net.ref.child('timer').set(+b.dataset.t):b.dataset.c?choose(+b.dataset.c):b.dataset.h?e.detail===0&&B.pickCard(b.dataset.h):b.dataset.to?B.to(+b.dataset.to):b.dataset.n?B.setN(+b.dataset.n):b.dataset.lv?B.setLv(+b.dataset.lv):b.dataset.bot?setBot(b.dataset.bot):b.dataset.one?(view='solo',game1=b.dataset.one,draw()):act[b.dataset.a]?.()});
 $('scene').addEventListener('click',e=>{const am=e.target.closest('.aimable');if(am)return B.to(+am.dataset.pl);const b=e.target.closest('.blk');if(!b||!S||B.is()||cover||S.sus)return;const q=+b.closest('.tower').id[1];if(q!==S.atk||!human(S.phase==='trap'?1-q:q)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
 $('quit').onclick=()=>net?sheet():S?act.solo():game1?(game1='',draw()):home();$('solo').onclick=away;$('back').onclick=back;$('help').onclick=()=>{const b=nowGame()==='bomb';$('ru-bomb').hidden=!b;$('ru-daruma').hidden=b;$('rules').showModal()};$('close').onclick=()=>$('rules').close();
 /* ---- オンライン部屋 ---- */
