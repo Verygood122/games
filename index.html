@@ -509,7 +509,7 @@ function admMenu(){const d=$('adm');
   <p>速さ</p><div class="row seg">${[1,3,10].map(x=>`<button data-m="s:${x}" aria-pressed="${x===admSp}">${x}倍</button>`).join('')}</div><div class="row" style="margin-top:8px"><button data-m="sim">1000試合の勝率</button><button class="go" data-m="run" ${busyNow?'disabled':''}>対戦を見る</button></div>${admMsg?`<p class="res" role="status">${admMsg}</p>`:''}
   <h3>設定${changed(admG)?'（変更あり）':''}</h3><p>次の試合から反映。変えられるのも見えるのも、部屋主の自分だけ。部屋を閉じると標準に戻ります。</p><div class="set">${FIELD[admG].map(([k,n])=>`<span>${n}${O[k]!==STD[admG][k]?`（標準 ${STD[admG][k]}）`:''}</span><span class="st"><button data-m="-:${k}" aria-label="${n}を減らす">−</button><b>${O[k]}</b><button data-m="+:${k}" aria-label="${n}を増やす">＋</button></span>`).join('')}</div>
   <p>${admG==='bomb'?'出てくるカード':'黒と白のブロック'}</p><div class="tg">${admG==='bomb'?Object.keys(CARD).map(c=>`<button data-m="t:${c}" aria-pressed="${!!O[c]}">${CARD[c][0]}</button>`).join(''):`<button data-m="t:heal" aria-pressed="${!!O.heal}">抜くとハート回復</button>`}</div>
-  <div class="menu" style="margin-top:16px"><button data-m="std">標準の設定に戻す</button><button data-m="out">管理者をやめる</button><button class="go" data-m="close">閉じる</button></div>`}
+  <div class="menu" style="margin-top:16px"><button data-m="std">標準の設定に戻す</button><button data-m="out">モード解除</button><button class="go" data-m="close">閉じる</button></div>`}
  if(!d.open){d.showModal();d.scrollTop=0}}
 // 打った文字をその場で大文字にする（全角は半角に）。変換の途中では触らない
 const upper=e=>{const i=e.target;if(i.id!=='cc'||e.isComposing)return;const v=i.value.normalize('NFKC').toUpperCase().replace(/\s/g,'');if(v!==i.value){const p=i.selectionStart;i.value=v;i.setSelectionRange(p,p)}};
