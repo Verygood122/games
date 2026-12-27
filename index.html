@@ -697,7 +697,7 @@ const LD=(()=>{
  const after=()=>{if(S.phase==='over'){const m=me();say(nm(S.win)+'の勝ち！');play(m>=0&&m!==S.win?'lose':'win');return draw()}
   if(!S.bid){say('ラウンド'+S.round,nm(S.turn)+'から');hide(1300*TENSE)}else say('');draw();flow()};
  function recv(old,g,anim){const l=g.last,key=g.id+':'+(l?.k==='doubt'?l.round:0);S=g;clearInterval(net?.tick);
-  if(anim&&l?.k==='doubt'&&key!==seen){seen=key;run++;calm();sel=null;ask=false;l.o=g.o;return reveal(l,nm,later,TENSE,draw,after,true)}
+  if(anim&&l?.k==='doubt'&&key!==seen){seen=key;run++;calm();sel=null;ask=false;l.o=g.o;return reveal(l,nm,later,TENSE*(g.cpus[l.by]&&g.cpus[l.to]?.65:1),draw,after,true)}
   if(anim&&rv)return draw(); // 開けている途中に次の宣言が届いた。見終わってから続きを出す
   if(l?.k==='doubt')seen=key;run++;sel=null;ask=false;rv=null;
   if(!anim){calm();if(S.phase==='over')say(nm(S.win)+'の勝ち！');else if(!l){say(nm(S.turn)+'から','サイコロは1人'+S.o.dice+'個');play('start');hide(1600*TENSE)}else say('')}else say('');
@@ -705,7 +705,7 @@ const LD=(()=>{
  function act(fn){if(!is()||rv||S.phase!=='bid')return;const seed=Math.floor(Math.random()*1e9);if(net){go(s=>fn(s,rng(seed)));return}const old=copy(S);if(fn(S,rng(seed)))recv(old,S,true)}
  const mv=m=>act((s,r)=>m[0]==='bid'?bidUp(s,m[1],m[2]):doubt(s,r));
  function flow(){clearInterval(net?.tick);if(!is()||rv||S.phase!=='bid')return;const at=S.id+':'+S.round+':'+S.log.length,still=()=>is()&&!rv&&S.phase==='bid'&&S.id+':'+S.round+':'+S.log.length===at;
-  if(S.cpus[S.turn])return runs()&&later(()=>still()&&mv(cpuLiar(S,S.cpus[S.turn])),(S.bid?1200:1700)*TENSE);
+  if(S.cpus[S.turn])return runs()&&later(()=>still()&&mv(cpuLiar(S,S.cpus[S.turn])),(S.bid?650:900)*TENSE);
   if(!net||!ctl()||!net.r.timer)return;let left=net.r.timer;const show=()=>{const e=$('clk');if(e)e.textContent=left+'秒'};net.show=show;show();
   net.tick=setInterval(()=>{left--;if(left<=5&&left>0)play('hurry');show();if(left<=0){clearInterval(net.tick);if(still())mv(S.bid?['doubt']:['bid',sel?.n||1,sel?.f||eyes(S)[0]])}},1000)}
  // 選んでいる宣言。はじめは、いま言える一番小さいもの
@@ -761,7 +761,9 @@ const SG=(()=>{
     if(l.rest){say(N(lose)+'は1回休み','スタートにいたので');paint();return lat(fwd,ms*1200)}
     say(N(lose)+'は'+(pos[lose]?'スタートに戻る':'スタートのまま'));back(lose,lat,ms,paint,fwd)},ms*1900)},ms*2400)}
  const settle1=()=>{if(S.phase==='over'){const m=me();say(nm(S.win)+'がゴール！');if(sung!==key()){sung=key();play(m>=0&&m!==S.win?'lose':'win')}}else say('');draw();flow()};
- function next1(){if(!que.length)return settle1();const g=que.shift();S=g;const l=g.last;if(l&&(l.k==='doubt'||l.k==='free'||l.k==='show')){stopT();clearInterval(net?.tick);sel=null;run++;calm();return show(l,nm,g.o.len,later,TENSE,draw,next1,true,me())}next1()}
+ // CPUだけの場面は手早く。人がからむ時はためを残す
+ const brisk=(g,l)=>l.k==='doubt'?g.cpus[l.by]&&g.cpus[l.to]?.6:1:g.cpus[l.by]?.6:1;
+ function next1(){if(!que.length)return settle1();const g=que.shift();S=g;const l=g.last;if(l&&(l.k==='doubt'||l.k==='free'||l.k==='show')){stopT();clearInterval(net?.tick);sel=null;run++;calm();return show(l,nm,g.o.len,later,TENSE*brisk(g,l),draw,next1,true,me())}next1()}
  function recv(old,g,anim){if(anim&&g.n!==undefined&&g.n<=top)return draw();top=g.n??0;if(anim&&(busy||que.length)&&que.length<6)return void que.push(g);
   if(!anim||busy){run++;calm();stopT();busy=null;que=[];S=g;sync();sel=null;if(S.phase==='over')say(nm(S.win)+'がゴール！');else if(!g.last){say(nm(S.turn)+'から','ゴールは'+g.o.len+'マス先');play('start');hide(1600*TENSE)}else say('');draw();return flow()}
   que=[g];next1()}
@@ -770,10 +772,10 @@ const SG=(()=>{
   net.ref.child('game').transaction(j=>{if(!j)return j;const s=JSON.parse(j);if(s.id!==id||s.no!==no||s.phase!==ph||!fn(s,rng(seed)))return;s.n++;return JSON.stringify(s)}).catch(()=>{});touch()}
  const stopT=()=>{tms.forEach(clearTimeout);tms=[];tkey=''},at=(f,ms)=>{const k=tkey;tms.push(setTimeout(()=>{if(tkey===k&&is()&&!busy)f()},ms))};
  function flow(){if(!is()||busy||S.phase==='over'){stopT();return clearInterval(net?.tick)}const T=S.turn,m=me(),k=key()+S.phase+runs()+(S.o.order&&S.phase==='judge'?S.ok.length:'');if(k===tkey)return;stopT();tkey=k;clearInterval(net?.tick);const fast=all()?.7:1;
-  if(S.phase==='say'){if(S.cpus[T])return runs()&&at(()=>act(s=>declare(s,cpuSay(s,s.cpus[s.turn]))),1500*fast*TENSE);return T===m&&clock(()=>act(s=>declare(s,sel||(says(s).includes(s.d)?s.d:6))))}
-  if(S.phase==='show'){if(S.cpus[T])return runs()&&at(()=>act((s,q)=>showDie(s,true,q)),900*fast*TENSE);if(T===m)return at(()=>act((s,q)=>showDie(s,false,q)),8000*TENSE);return runs()&&at(()=>act((s,q)=>showDie(s,false,q)),12000*TENSE)}
+  if(S.phase==='say'){if(S.cpus[T])return runs()&&at(()=>act(s=>declare(s,cpuSay(s,s.cpus[s.turn]))),750*fast*TENSE);return T===m&&clock(()=>act(s=>declare(s,sel||(says(s).includes(s.d)?s.d:6))))}
+  if(S.phase==='show'){if(S.cpus[T])return runs()&&at(()=>act((s,q)=>showDie(s,true,q)),200*fast*TENSE);if(T===m)return at(()=>act((s,q)=>showDie(s,false,q)),8000*TENSE);return runs()&&at(()=>act((s,q)=>showDie(s,false,q)),12000*TENSE)}
   const ans=i=>act((s,r)=>cpuDoubt(s,i,s.cpus[i])?challenge(s,i,r):believe(s,i));
-  if(S.o.order){const i=askers(S)[0];if(S.cpus[i])return runs()&&at(()=>ans(i),(1000+Math.random()*500)*fast*TENSE);return i===m&&clock(()=>act(s=>believe(s,i)))}
+  if(S.o.order){const i=askers(S)[0];if(S.cpus[i])return runs()&&at(()=>ans(i),(350+Math.random()*200)*fast*TENSE);return i===m&&clock(()=>act(s=>believe(s,i)))}
   if(runs())askers(S).filter(i=>S.cpus[i]).forEach(i=>at(()=>ans(i),(1600+Math.random()*(S.o.wait*1000-2600))*fast*TENSE));at(()=>act(letGo),(S.o.wait*1000+(runs()?0:5000))*TENSE)}
  function clock(f){if(!net||!net.r.timer)return;const k=tkey;let left=net.r.timer;const show1=()=>{const e=$('clk');if(e)e.textContent=left+'秒'};net.show=show1;show1();net.tick=setInterval(()=>{if(tkey!==k)return clearInterval(net?.tick);left--;if(left<=5&&left>0)play('hurry');show1();if(left<=0){clearInterval(net.tick);f()}},1000)}
  const mineDie=()=>`<div class="lh"><span>自分の出目</span><img alt="${S.d}" src="${LD.die(S.d)}">${S.o.joker&&S.d===1?'<b class="jk">ジョーカー！ 何を申告しても本当あつかい</b>':''}</div>`;
