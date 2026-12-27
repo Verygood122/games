@@ -433,7 +433,7 @@ const mem=u=>net?.r?.m?.[u],on=u=>!!bot(u)||!!mem(u)?.on;
 const wait=q=>net&&!on(S.u[q])?'<p class="err">接続が切れています。戻ってくるまで待ちます。</p>':net&&!mine()?'<p>観戦中</p>':'';
 const clk=()=>net&&net.r.timer?'<span id="clk"></span>':'';
 /* ---- 最初の画面のお手本プレイ ---- 決まった台本の見せ場を流す。結果が必ず見えるように、CPUには任せない。音は鳴らさない */
-let D=null,dtok=0,demo=-1;const showing=()=>!S&&!net&&!game1,calmDemo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let D=null,dtok=0,demo=-1,gsel='';const showing=()=>!S&&!game1&&(!net||!GAMES[net.r.g]&&!!GAMES[gsel]),calmDemo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const withD=f=>{const o=S,p=pick;S=D.s;pick=D.pick;try{f()}finally{S=o;pick=p}},copy=x=>JSON.parse(JSON.stringify(x));
 const dlater=(f,ms)=>{const k=dtok,go=()=>{if(k!==dtok||!D)return;document.hidden?setTimeout(go,800):f()};setTimeout(go,ms)};
 function demoStop(){if(!D)return;D=null;dtok++;B.stop();U.stop();LD.stop();SG.stop();$('scene').classList.remove('tense','swap');say('')}
@@ -451,7 +451,8 @@ const SHOW={
  liar(){const s=newLiar(['1P','2P','3P','4P'],[2,2,2,2],1),a=s.turn=Math.floor(Math.random()*4),q=i=>s.p[(a+i)%4];[[1,3,5],[2,5],[1,5,6],[4]].forEach((d,i)=>{q(i).d=d;q(i).n=d.length});return{s,plan:[['bid',2,5],['bid',3,5],['bid',5,5],['doubt']]}},
  // うその「6」がバレて振り出しへ → 今度はジョーカー。ダウトした人が、ゴール目前から振り出しへ
  sugo(){const s=newSugo(['1P','2P','3P','4P'],[2,2,2,2],1),a=s.turn=Math.floor(Math.random()*4);[13,8,17,3].forEach((v,i)=>s.p[(a+i)%4].at=v);return{s,plan:[[6,2,(a+3)%4],[5,1,(a+2)%4]]}}};
-function demoNext(){demo=(demo+1)%Object.keys(GAMES).length;const g=Object.keys(GAMES)[demo];D={g,pick:null,...SHOW[g]()};
+// 一覧でゲームを選んでいる間は、そのゲームの見せ場だけをくり返す
+function demoNext(){const ks=Object.keys(GAMES);demo=GAMES[gsel]?ks.indexOf(gsel):(demo+1)%ks.length;const g=ks[demo];D={g,pick:null,...SHOW[g]()};
  if(calmDemo)dlater(demoSwap,9000);else dlater(demoStep,900)}
 function demoSwap(){$('scene').classList.add('swap');dlater(()=>{dtok++;B.stop();U.stop();LD.stop();SG.stop();$('scene').classList.remove('tense');say('');demoNext();stage();$('scene').classList.remove('swap')},380)}
 function demoStep(){const s=D.s;if(s.phase==='over'){say(s.names[s.win]+'の勝ち！');return dlater(demoSwap,2400)}if(!D.plan.length)return dlater(demoSwap,500);
@@ -463,8 +464,8 @@ function demoStep(){const s=D.s;if(s.phase==='over'){say(s.names[s.win]+'の勝�
  D.s=old;D.pick=c;$('scene').classList.add('tense');say(k==='hit'?'たたく':'カウンター',COL[c][0]+'…');stage();
  dlater(()=>{D.s=s;D.pick=null;$('scene').classList.remove('tense');const l=s.last;say({safe:'セーフ！',trap:'アウト！',seen:'カウンター成功',miss:'カウンター失敗'}[l.k],{safe:COL[c][0]+'を抜いた',trap:COL[c][0]+'はNG',seen:COL[c][0]+'がNG',miss:COL[c][0]+'はNGじゃない'}[l.k]);stage();dlater(()=>{say('');demoStep()},1500)},1700)}
 // 盤面だけを描く
-function stage(){const show=showing();if(show&&!D)demoNext();if(!show)demoStop();const G=show?D.g:nowGame(),paint=()=>{B.scene(G==='bomb');U.scene(G==='uniq');LD.scene(G==='liar');SG.scene(G==='sugo');if(!B.is()&&!U.is()&&!LD.is()&&!SG.is())scene()};for(const i of['scene','bar']){$(i).classList.toggle('bg-b',G==='bomb');$(i).classList.toggle('bg-u',G==='uniq');$(i).classList.toggle('bg-l',G==='liar');$(i).classList.toggle('bg-s',G==='sugo')}show?withD(paint):paint();$('scene').classList.toggle('reel',show&&G==='daruma');$('cap').hidden=!show;$('cap').textContent=show?GAMES[G].name:'';const sel=!!net&&!S&&!GAMES[net.r.g];for(const q of[0,1])$('t'+q).hidden=sel||G==='bomb'||G==='uniq'||G==='liar'||G==='sugo'}
-function draw(){const G=nowGame();if($('adm').open&&!(net&&net.r.host===net.uid))$('adm').close();panel.classList.remove('bp');$('app').classList.toggle('cmp',B.is());stage();$('quit').hidden=!S&&!net&&(!view||!!held&&!game1)&&!(game1&&view==='solo');$('solo').hidden=!net||!!S;$('code').hidden=!(net&&net.r.host===net.uid);$('code').textContent=admin?'設定':'コード';$('back').hidden=!held;$('back').className=held?.r.game?'hot':'';$('back').textContent=held?.r.game?'部屋で対戦中・戻る':'部屋に戻る';$('quit').textContent=net?'部屋':'最初に戻る';const sel=!!net&&!S&&!GAMES[net.r.g];$('lob').hidden=!sel;$('help').hidden=!G||sel;
+function stage(){const show=showing();if(show&&D&&GAMES[gsel]&&D.g!==gsel)demoStop();if(show&&!D)demoNext();if(!show)demoStop();const G=show?D.g:nowGame(),paint=()=>{B.scene(G==='bomb');U.scene(G==='uniq');LD.scene(G==='liar');SG.scene(G==='sugo');if(!B.is()&&!U.is()&&!LD.is()&&!SG.is())scene()};for(const i of['scene','bar']){$(i).classList.toggle('bg-b',G==='bomb');$(i).classList.toggle('bg-u',G==='uniq');$(i).classList.toggle('bg-l',G==='liar');$(i).classList.toggle('bg-s',G==='sugo')}show?withD(paint):paint();$('scene').classList.toggle('reel',show&&G==='daruma');$('cap').hidden=!show||!!net;$('cap').textContent=show?GAMES[G].name:'';const sel=!!net&&!S&&!GAMES[net.r.g];for(const q of[0,1])$('t'+q).hidden=sel&&!show||G==='bomb'||G==='uniq'||G==='liar'||G==='sugo'}
+function draw(){const G=nowGame();if($('adm').open&&!(net&&net.r.host===net.uid))$('adm').close();panel.classList.remove('bp');$('app').classList.toggle('cmp',B.is());stage();$('quit').hidden=!S&&!net&&(!view||!!held&&!game1)&&!(game1&&view==='solo');$('solo').hidden=!net||!!S;$('code').hidden=!(net&&net.r.host===net.uid);$('code').textContent=admin?'設定':'コード';$('back').hidden=!held;$('back').className=held?.r.game?'hot':'';$('back').textContent=held?.r.game?'部屋で対戦中・戻る':'部屋に戻る';$('quit').textContent=net?'部屋':'最初に戻る';const sel=!!net&&!S&&!GAMES[net.r.g];$('lob').hidden=!sel||!!GAMES[gsel];$('help').hidden=!G||sel;
  if(net&&!S)return sel?chooser():lobby();
  if(!S&&view==='net'){const nme=esc(get('name'));panel.innerHTML=`<h2>${want?`部屋 ${want} に入る`:'みんなの部屋'}</h2><input id="nm" maxlength="8" placeholder="名前（8文字まで）" aria-label="名前" value="${nme}" autocomplete="off">${want?'<button class="go" data-a="join">入る</button>':'<button class="go" data-a="make">部屋を作る</button><p>部屋番号で入る（QRを読んだら自動で入力されます）</p><div class="row"><input id="cd" inputmode="numeric" maxlength="4" placeholder="4桁の番号" aria-label="部屋番号"><button data-a="join">入る</button></div>'}<p class="err" role="alert">${esc(err)}</p>`;return}
  const ext=DB_URL?'':'<a class="big-link" href="https://verygood122.github.io/games/" target="_blank" rel="noopener">みんなの部屋で遊ぶ（QR・別々のスマホ）</a>';
@@ -526,8 +527,8 @@ const B=(()=>{
  function back(i,st){const burnt=st==='soot'||st==='out',[a,b]=burnt?['#4b4540','#2f2a27']:TONE[i];return`<svg ${NS} viewBox="0 0 100 112" width="100" height="112"><path d="M50 34c24 0 36 16 37 40 1 22-8 34-37 34S12 96 13 74c1-24 13-40 37-40z" fill="${a}"/><path d="M87 74c1 22-8 34-37 34-24 0-34-8-37-22 20 12 52 8 66-36 5 6 8 14 8 24z" fill="${b}"/>${burnt?'<path d="M16 60l2-34 10 10 6-26 10 18 8-22 7 22 12-16 3 24 10-8 2 32c-20 12-50 12-70 0z" fill="#221e1b"/>':'<path d="M14 62C10 26 28 8 50 8s40 18 36 54c-20 10-52 10-72 0z" fill="#ffd23c"/><path d="M66 11c16 8 23 26 20 51-6 3-13 5-20 6 6-20 6-42 0-57z" fill="#dba310"/><path d="M44 8h12v61H44z" fill="#fff3bf"/><path d="M8 58c26 13 58 13 84 0 2 6 0 9-4 11-24 10-52 10-76 0-4-2-6-5-4-11z" fill="#ffd23c"/><path d="M10 66c26 11 54 11 80 0l-2 3c-24 10-52 10-76 0z" fill="#dba310"/>'}</svg>`}
  let busy=false,sel=null,cfg=null,raf=0;
  const root=()=>$('bomb'),is=()=>S?.kind==='bomb';
- const all=()=>!net&&S.cpus.every(Boolean),mySeat=()=>net?S.u.indexOf(net.uid):all()?-1:S.cpus.some(Boolean)?0:cover?-1:S.turn;
- const base=()=>!S?0:net?Math.max(0,S.u.indexOf(net.uid)):S.cpus.some(Boolean)?0:Math.max(0,holder),rel=i=>{const n=S?S.p.length:+root().dataset.n;return LAY[n][(i-base()+n)%n]};
+ const all=()=>!net&&S.cpus.every(Boolean),mySeat=()=>D?0:net?S.u.indexOf(net.uid):all()?-1:S.cpus.some(Boolean)?0:cover?-1:S.turn;
+ const base=()=>!S||D?0:net?Math.max(0,S.u.indexOf(net.uid)):S.cpus.some(Boolean)?0:Math.max(0,holder),rel=i=>{const n=S?S.p.length:+root().dataset.n;return LAY[n][(i-base()+n)%n]};
  const isCpu=q=>!!S.cpus[q],ctl=q=>net?S.u[q]===net.uid:!isCpu(q),runs=()=>!net||net.r.host===net.uid;
  // 盤面
  function scene(show){root().hidden=!show;if(!show)return;const n=S?S.p.length:Math.max(2,Math.min(4,net?[0,1,2,3].filter(q=>net.r.seats?.[q]).length:cfg?.n||4));
@@ -894,7 +895,7 @@ function away(){if(!net||S)return;const n=net;clearInterval(n.tick);n.ref.child(
 function back(){if(!held)return;const n=held;home();held=null;net=n;n.pg=null;n.ref.child('m/'+n.uid+'/away').remove();room(n.r)}
 function room(v){if(held){if(v&&v.host&&v.m?.[held.uid]){held.r=v;net=held;hostCheck();net=null;if(S)$('back').className=v.game?'hot':'',$('back').textContent=v.game?'部屋で対戦中・戻る':'部屋に戻る';else draw();return}net=held;held=null}
  // 最初の画面の見せ場は、試合を受け取る前に片付ける（後だと、始まった試合の表示まで消してしまう）
- demoStop();
+ if(v?.game||v&&GAMES[v.g])demoStop();if(v&&GAMES[v.g])gsel='';
  if(!net||net.out)return;if(!v||!v.host||!v.m?.[net.uid]){err='部屋がなくなりました';return cut()}
  const o=net.r;if(o&&o!==v){const n=x=>Object.keys(x.m||{}).length;if(n(v)>n(o))play('join')}
  net.r=v;hostCheck();if($('sheet').open)sheet();
@@ -928,11 +929,10 @@ const link=()=>location.href.split('#')[0]+'#'+net.code;
 const qr=()=>{const q=qrcode(0,'M');q.addData(link());q.make();return`<div class="qr" role="img" aria-label="部屋に入るQRコード"><img alt="" src="${pic(q.createSvgTag({cellSize:4,margin:16}))}"></div>`};
 const who=u=>esc(mem(u)?.name||'？')+(net.r.host===u?'（部屋主）':'')+(on(u)?mem(u)?.away?'・1台で遊び中':'':'・切断中');
 // ゲームの一覧。名前だけを並べて、押すと下に説明と決定ボタンが出る
-let gsel='';
-const picker=(text,go)=>`<div class="gp">${Object.entries(GAMES).map(([k,g])=>`<button data-p="${k}" aria-pressed="${k===gsel}">${g.name}</button>`).join('')}</div><div class="gd" aria-live="polite">${GAMES[gsel]?`<p>${text(gsel,GAMES[gsel])}</p>${go?`<button class="go" ${go}="${gsel}">このゲームで遊ぶ</button>`:''}`:'<p>ゲームを押すと説明が出ます。</p>'}</div>`;
+const picker=(text,go)=>`<div class="gp">${Object.entries(GAMES).map(([k,g])=>`<button data-p="${k}" aria-pressed="${k===gsel}">${g.name}</button>`).join('')}</div><div class="gd" aria-live="polite">${GAMES[gsel]?`<p>${text(gsel,GAMES[gsel])}</p>${go?`<button class="go" ${go}="${gsel}">このゲームで遊ぶ</button>`:''}`:`<p>ゲームを押すと、上に画面、ここに説明が出ます。</p>`}</div>`;
 function chooser(){const r=net.r,host=r.host===net.uid;
  if($('lob').dataset.c!==net.code){$('lob').dataset.c=net.code;$('lob').innerHTML=qr()+`<p>カメラで読むか、番号を入力</p><div class="big">${net.code}</div>`}
- panel.innerHTML=`<h2>${host?'ゲームを選ぶ':'部屋主がゲームを選んでいます'}</h2><p>部屋にいる人：${Object.keys(r.m).map(who).join('、')}</p>${picker((k,g)=>g.info,host&&'data-g')}`}
+ panel.innerHTML=`<h2>${host?'ゲームを選ぶ':'部屋主がゲームを選んでいます'}</h2><p>${GAMES[gsel]?`部屋番号 <b>${net.code}</b>　`:''}部屋にいる人：${Object.keys(r.m).map(who).join('、')}</p>${picker((k,g)=>g.info,host&&'data-g')}`}
 function lobby(){const r=net.r,me=net.uid,G=GAMES[r.g],s=QS.slice(0,G.seats).map(q=>{const u=r.seats?.[q];return bot(u)&&!G.bots?undefined:u}),host=r.host===me,seat=s.indexOf(me),ins=s.filter(Boolean),ok=ins.length>=G.min&&(admin&&host||ins.some(u=>!bot(u)))&&ins.every(u=>bot(u)||on(u)&&mem(u)?.ready),w=Object.keys(r.m).filter(u=>!s.includes(u));
  panel.innerHTML=`<h2>${G.name}</h2><div class="seats s${G.seats}">${s.map((u,q)=>G.seats>4&&!u&&q!==s.findIndex(x=>!x)?'':`<div class="seat">${q+1+'P'}<b>${bot(u)?'CPU '+LEVEL[bot(u)]:u?who(u):'空き'}</b>${bot(u)?(host?`<span class="row seg lv">${[1,2,3].map(x=>`<button data-bot="${q}:${x}" aria-pressed="${bot(u)===x}" aria-label="${LEVEL[x]}">${'弱中強'[x-1]}</button>`).join('')}</span><button data-bot="${q}:0">外す</button>`:`<button data-sit="${q}">代わりに座る</button>`):u?(mem(u)?.ready?'準備OK':'準備中'):`${G.seats>4&&seat>=0?'':`<button data-sit="${q}">ここに座る</button>`}${host&&G.bots?`<button data-bot="${q}:2">CPUを入れる</button>`:''}`}${u&&!bot(u)&&u!==me&&(!on(u)||mem(u).away)&&host?`<button data-free="${q}">席を空ける</button>`:''}</div>`).join('')}</div><p>観戦：${w.length?w.map(who).join('、'):'なし'}</p>
  ${host?`<div class="row seg">${[0,60,90].map(t=>`<button data-t="${t}" aria-pressed="${(r.timer||0)===t}">${t?t+'秒':'時間なし'}</button>`).join('')}</div>`:`<p>1手の制限時間：${r.timer?r.timer+'秒':'なし'}</p>`}
