@@ -1092,6 +1092,8 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
 $('scene').addEventListener('click',e=>{const am=e.target.closest('.aimable');if(am)return B.to(+am.dataset.pl);const b=e.target.closest('.blk');if(!b||!S||B.is()||cover||S.sus)return;const q=+b.closest('.tower').id[1];if(q!==S.atk||!human(S.phase==='trap'?1-q:q)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
 $('quit').onclick=()=>net?sheet():S?act.solo():game1?(game1='',draw()):home();$('solo').onclick=away;$('code').onclick=()=>{if(GAMES[net?.r.g])admG=net.r.g;admMenu()};$('back').onclick=back;$('help').onclick=()=>{for(const k in GAMES)$('ru-'+k).hidden=k!==nowGame();$('rules').showModal();$('rules').scrollTop=0};$('close').onclick=()=>$('rules').close();
 /* ---- オンライン部屋 ---- */
+// 上げるたびに変える印。古いページが残っていたら、これを見くらべて自分で最新に入れ替わる
+const BUILD='2026-12-27-115816';
 const VER=15,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
 const get=k=>{try{return store.getItem('dz-'+k)||''}catch{return mem0[k]||''}},put=(k,v)=>{mem0[k]=v;try{store.setItem('dz-'+k,v)}catch{}};
 const uid=()=>{let u=get('uid');if(!u){u='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');put('uid',u)}return u};
@@ -1288,6 +1290,12 @@ const invited=()=>{const c=DB_URL&&/^#(\d{4})$/.exec(location.hash)?.[1];if(!c||
 addEventListener('hashchange',()=>{if(!net&&!held&&!S&&invited())draw()});
 window.__snd={SOUND,audio,names:Object.keys(SOUND)};
 const boot=d=>{invited();if(d?.S){S=d.S;cover=d.cover;mode=d.mode||'hit'}draw();flow()};
+const LIVE=location.hostname.endsWith('github.io');
+if(LIVE&&location.search)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+// 遊んでいる時や、何か打っている時、窓を開いている時は入れ替えない
+const calmNow=()=>!S&&!net&&!held&&!busy&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT';
+let looked=0;async function fresh(){if(!LIVE||Date.now()-looked<30000||!calmNow())return;looked=Date.now();try{const t=await(await fetch(location.pathname,{cache:'reload'})).text(),b=/const BUILD='([^']+)'/.exec(t)?.[1];if(!b||b===BUILD||sessionStorage.getItem('dz-b')===b||!calmNow())return;sessionStorage.setItem('dz-b',b);location.reload()}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});fresh();
 const h=window.claude?.hot;h?.snapshot?.(()=>net||held?{}:({S,cover,mode}));h?.ready?h.ready(boot):boot(h?.data);
 }
 </script>
