@@ -703,7 +703,7 @@ const uid=()=>{let u=get('uid');if(!u){u='u'+Array.from(crypto.getRandomValues(n
 const js=u=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>ng(Error('load'));document.head.append(e)});
 mute=get('mute')==='1';const sndUI=()=>$('snd').setAttribute('aria-pressed',!mute);sndUI();$('snd').setAttribute('aria-label','効果音');$('snd').onclick=()=>{mute=!mute;put('mute',mute?'1':'');if(mute)hush();sndUI();play('pick')};
 /* ---- 管理者 ---- コードそのものは置かず、照合用の値だけ持つ（身内向けの簡単な鍵） */
-const LOCK={salt:'f741c7e89415c9cd7e7356b4',hash:'379fe328ccf4e79211d31a985bc47f2198d7f36ef78c8ec496473aabba9835b1'};
+const LOCK={salt:'5b51baf469acf345a0257e20',hash:'fc90ccca6f28fb241120eb75f7e4971564d3b666cf2c4401bc667c569463ebd4'};
 const key4=c=>c+':'+LOCK.hash.slice(0,12),admReset=()=>{admin=false;admMsg='';put('adm','');put('opt','')};
 let admin=false,admG='bomb',admMsg='',admSp=1,admLv=[2,2,2,2];const team=g=>!!GAMES[g].bots;
 const saved=()=>{try{return JSON.parse(get('opt')||'{}')}catch{return{}}};
