@@ -182,11 +182,11 @@ dialog h2{font-size:24px}dialog li{margin:7px 0;font-weight:500}dialog ul{paddin
 <li>何個ありそうか迷ったら、全部の数の<b>3分の1</b>が目安。</li></ul>
 <ul id="ru-sugo">
 <li>一番に<b>ゴール</b>（20マス先）した人の勝ち。ぴったりでなくても、超えたらゴール。</li>
-<li>自分の番にサイコロを振る。<b>出目は自分だけ</b>が見て、1〜6を<b>申告</b>する。うそでもいい。</li>
+<li>自分の番にサイコロを振る。<b>出目は自分だけ</b>が見て、2〜6を<b>申告</b>する。うそでもいい。</li>
 <li>申告した人の次の席から順に、<b>信じる</b>か<b>ダウト</b>かを選ぶ。だれかがダウトしたら、そこで決着。</li>
 <li><b>ダウト成功</b>（うそだった）：申告した人はスタートに戻る。ダウトした人が、申告された数だけ進む。</li>
 <li><b>ダウト失敗</b>（本当だった）：ダウトした人がスタートに戻る。申告した人は、申告した数だけ進む。スタートにいる人が失敗したら<b>1回休み</b>。</li>
-<li>だれもダウトしなければ、うそでも申告した数だけ進む。最後に出目を<b>公開するか秘密にするか</b>を選べる。</li>
+<li>だれもダウトしなければ、うそでも申告した数だけ進む。最後に出目を<b>公開するか秘密にするか</b>を選べる。CPUは必ず公開する。</li>
 <li><b>出目が1ならジョーカー。</b>何を申告しても本当あつかいになる。</li></ul>
 <button class="go" id="close" style="width:100%">閉じる</button></dialog>
 <dialog id="sheet"></dialog><dialog id="adm"></dialog>
@@ -327,14 +327,16 @@ function cpuLiar(s,lv=2){const i=s.turn,R=Math.random,E=eyes(s),T=allDice(s),b=s
  const m=Math.max(...sc.map(x=>x[0])),w=sc.map(x=>Math.exp((x[0]-m)/TRICK.heat));let q=R()*w.reduce((a,x)=>a+x,0);for(let k=0;k<sc.length;k++)if((q-=w[k])<0)return sc[k][1];return sc[0][1]}
 /*LIAR-END*/
 /*SUGO-ENGINE*/
-// うそつきすごろく：出目は自分だけ見て、1〜6を申告する。申告した人の次の席から順に、信じるかダウトかを選ぶ（設定で早い者勝ちにもできる）。1が出た時はジョーカーで、何を申告しても本当あつかい
+// うそつきすごろく：出目は自分だけ見て、2〜6を申告する。申告した人の次の席から順に、信じるかダウトかを選ぶ（設定で早い者勝ちにもできる）。1が出た時はジョーカーで、何を申告しても本当あつかい
+// 申告できる数。1はジョーカーなので申告には使わない（ジョーカーなしの設定なら1も言える）
+const says=s=>s.o.joker?[2,3,4,5,6]:[1,2,3,4,5,6];
 const isTrue=(s,n)=>s.d===n||!!s.o.joker&&s.d===1;
 function nextRoll(s,r){let t=s.turn;const N=s.p.length;s.last.skip=[];for(;;){t=(t+1)%N;if(!s.p[t].rest)break;s.p[t].rest--;s.last.skip.push(t)}s.turn=t;s.no++;s.d=1+Math.floor(r()*6);s.say=null;s.ok=[];s.phase='say'}
 // いま答えられる人。順番の時は1人だけ、早い者勝ちの時は残り全員
 const askers=s=>{if(s.phase!=='judge')return[];const N=s.p.length,a=[...Array(N-1).keys()].map(k=>(s.turn+1+k)%N).filter(i=>!s.ok.includes(i));return s.o.order?a.slice(0,1):a};
 const newSugo=(names,cpus,seed,o=STD.sugo)=>{const r=rng(seed);return{kind:'sugo',o,names,cpus,no:1,turn:Math.floor(r()*names.length),d:1+Math.floor(r()*6),say:null,ok:[],phase:'say',win:null,last:null,p:names.map(()=>({at:0,rest:0,t:0,f:0}))}};
 const goalIn=(s,i)=>{if(s.p[i].at<s.o.len)return false;s.p[i].at=s.o.len;s.win=i;return true};
-function declare(s,n){if(s.phase!=='say'||!(n>=1&&n<=6))return false;s.say=n;s.ok=[];s.phase='judge';s.last={k:'say',by:s.turn,n};return true}
+function declare(s,n){if(s.phase!=='say'||!says(s).includes(n))return false;s.say=n;s.ok=[];s.phase='judge';s.last={k:'say',by:s.turn,n};return true}
 // だれもダウトしなかった。申告どおり進んで、出目を見せるかどうかは本人が選ぶ
 function letGo(s){if(s.phase!=='judge')return false;s.p[s.turn].at+=s.say;s.last={k:'free',by:s.turn,n:s.say};if(s.p[s.turn].at>s.o.len)s.p[s.turn].at=s.o.len;s.phase='show';return true}
 function believe(s,i){if(!askers(s).includes(i))return false;s.ok.push(i);s.last={k:'ok',by:i};if(s.ok.length===s.p.length-1)letGo(s);return true}
@@ -345,9 +347,9 @@ function showDie(s,open,r){if(s.phase!=='show')return false;const i=s.turn,p=s.p
 // CPU。ほかの人の出目はのぞかない。申告の大きさ・位置・これまでにバレたうその数で決める
 const BLUFF={fear:[0,0,.01,.02,.06,.1,.15],lie:1,heat:1.7,hist:.1,behind:.35,rest:3.5,goal:9};
 const softPick=(a,T)=>{const m=Math.max(...a.map(x=>x[0])),w=a.map(x=>Math.exp((x[0]-m)/T));let q=Math.random()*w.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++)if((q-=w[i])<0)return a[i][1];return a[0][1]};
-function cpuSay(s,lv=2){const R=Math.random,d=s.d,me=s.p[s.turn],jk=isTrue(s,6)&&isTrue(s,5),hi=()=>4+Math.floor(R()*3);if(lv===1)return jk?1+Math.floor(R()*6):R()<.5?d:1+Math.floor(R()*6);
+function cpuSay(s,lv=2){const R=Math.random,d=s.d,me=s.p[s.turn],jk=isTrue(s,6)&&isTrue(s,5),hi=()=>4+Math.floor(R()*3);const E=says(s),any=()=>E[Math.floor(R()*E.length)];if(lv===1)return jk||R()>=.5?any():d;
  if(lv===2)return jk?hi():R()<(d>3?.8:.22)?d:hi();
- const left=s.o.len-me.at;return softPick([1,2,3,4,5,6].map(n=>{const win=n>=left,f=Math.min(.95,win?.85:1-(1-BLUFF.fear[n])**Math.min(3,s.p.length-1)),g=win?n+BLUFF.goal:n,t=isTrue(s,n);return[t?g+f*2:(1-f)*g-f*(me.at+n*.6),n]}),BLUFF.heat)}
+ const left=s.o.len-me.at;return softPick(E.map(n=>{const win=n>=left,f=Math.min(.95,win?.85:1-(1-BLUFF.fear[n])**Math.min(3,s.p.length-1)),g=win?n+BLUFF.goal:n,t=isTrue(s,n);return[t?g+f*2:(1-f)*g-f*(me.at+n*.6),n]}),BLUFF.heat)}
 function cpuDoubt(s,i,lv=2){const R=Math.random,n=s.say,A=s.p[s.turn],B=s.p[i],win=A.at+n>=s.o.len;if(lv===1)return R()<(win?.5:.04*n);
  const base=n<2?.5:s.o.joker?2/6:1/6; // 申告どおりの出目（かジョーカー）が出ている確率
  if(lv===2)return R()<(win?.8:n<4?.04:(n-3)*(s.p.length>3?.09:.13)*(B.at>12?.4:1));
@@ -768,8 +770,8 @@ const SG=(()=>{
   net.ref.child('game').transaction(j=>{if(!j)return j;const s=JSON.parse(j);if(s.id!==id||s.no!==no||s.phase!==ph||!fn(s,rng(seed)))return;s.n++;return JSON.stringify(s)}).catch(()=>{});touch()}
  const stopT=()=>{tms.forEach(clearTimeout);tms=[];tkey=''},at=(f,ms)=>{const k=tkey;tms.push(setTimeout(()=>{if(tkey===k&&is()&&!busy)f()},ms))};
  function flow(){if(!is()||busy||S.phase==='over'){stopT();return clearInterval(net?.tick)}const T=S.turn,m=me(),k=key()+S.phase+runs()+(S.o.order&&S.phase==='judge'?S.ok.length:'');if(k===tkey)return;stopT();tkey=k;clearInterval(net?.tick);const fast=all()?.7:1;
-  if(S.phase==='say'){if(S.cpus[T])return runs()&&at(()=>act(s=>declare(s,cpuSay(s,s.cpus[s.turn]))),1500*fast*TENSE);return T===m&&clock(()=>act(s=>declare(s,sel||s.d)))}
-  if(S.phase==='show'){const r=Math.random();if(S.cpus[T])return runs()&&at(()=>act((s,q)=>showDie(s,r<(isTrue(s,s.say)?.3:.18),q)),900*fast*TENSE);if(T===m)return at(()=>act((s,q)=>showDie(s,false,q)),8000*TENSE);return runs()&&at(()=>act((s,q)=>showDie(s,false,q)),12000*TENSE)}
+  if(S.phase==='say'){if(S.cpus[T])return runs()&&at(()=>act(s=>declare(s,cpuSay(s,s.cpus[s.turn]))),1500*fast*TENSE);return T===m&&clock(()=>act(s=>declare(s,sel||(says(s).includes(s.d)?s.d:6))))}
+  if(S.phase==='show'){if(S.cpus[T])return runs()&&at(()=>act((s,q)=>showDie(s,true,q)),900*fast*TENSE);if(T===m)return at(()=>act((s,q)=>showDie(s,false,q)),8000*TENSE);return runs()&&at(()=>act((s,q)=>showDie(s,false,q)),12000*TENSE)}
   const ans=i=>act((s,r)=>cpuDoubt(s,i,s.cpus[i])?challenge(s,i,r):believe(s,i));
   if(S.o.order){const i=askers(S)[0];if(S.cpus[i])return runs()&&at(()=>ans(i),(1000+Math.random()*500)*fast*TENSE);return i===m&&clock(()=>act(s=>believe(s,i)))}
   if(runs())askers(S).filter(i=>S.cpus[i]).forEach(i=>at(()=>ans(i),(1600+Math.random()*(S.o.wait*1000-2600))*fast*TENSE));at(()=>act(letGo),(S.o.wait*1000+(runs()?0:5000))*TENSE)}
@@ -781,8 +783,8 @@ const SG=(()=>{
   const off=q=>net&&!on(S.u[q])?'<p class="err">接続が切れています。戻ってくるまで待ちます。</p>':'',watch=net&&m<0?'<p>観戦中</p>':all()?`<p>試し中：出目は${S.d}</p>`:'';
   if(S.phase==='say'){if(T!==m){panel.innerHTML=`<h2>${nm(T)}がサイコロを見ています…</h2><p>申告は本当か、うそか。</p>${watch}${off(T)}`;return}
    if(rolled!==key()){panel.innerHTML=`<h2>${clk()}自分の番</h2><p>出目は自分だけに見えます。</p><button class="go" data-a="groll" style="min-height:64px">サイコロを振る</button>`;return}
-   const ok=sel&&isTrue(S,sel);panel.innerHTML=`<h2>${clk()}いくつと申告する？</h2>${mineDie()}<div class="lf" style="--e:6">${[1,2,3,4,5,6].map(x=>`<button data-q="${x}" aria-label="${x}" aria-pressed="${x===sel}"><img alt="" src="${LD.die(x)}"></button>`).join('')}</div><p>${!sel?'うそをついてもいい。バレたらスタートに戻る。':ok?`${S.d===1&&S.o.joker?'ジョーカーなので本当あつかい':'本当の申告'}。ダウトされても${sel}進む。`:'うその申告。ダウトされたらスタートに戻る。'}</p><button class="go" data-a="gsay" ${sel?'':'disabled'}>${sel?`「${sel}」と申告する`:'数字を選ぶ'}</button>`;return}
-  if(S.phase==='show'){panel.innerHTML=T===m?`<h2>出目を見せる？</h2>${mineDie()}<p>${isTrue(S,S.say)?'本当の申告だった。':'うそがバレなかった。見せても、もう戻されない。'}選ばなければ秘密のまま。</p><div class="row"><button data-a="gopen">公開する</button><button class="go" data-a="ghide">秘密のまま</button></div>`:`<h2>だれもダウトしなかった</h2><p>${nm(T)}が、出目を見せるか選んでいます。</p>${watch}`;return}
+   const ok=sel&&isTrue(S,sel);panel.innerHTML=`<h2>${clk()}いくつと申告する？</h2>${mineDie()}<div class="lf" style="--e:${says(S).length}">${says(S).map(x=>`<button data-q="${x}" aria-label="${x}" aria-pressed="${x===sel}"><img alt="" src="${LD.die(x)}"></button>`).join('')}</div><p>${!sel?'うそをついてもいい。バレたらスタートに戻る。':ok?`${S.d===1&&S.o.joker?'ジョーカーなので本当あつかい':'本当の申告'}。ダウトされても${sel}進む。`:'うその申告。ダウトされたらスタートに戻る。'}</p><button class="go" data-a="gsay" ${sel?'':'disabled'}>${sel?`「${sel}」と申告する`:'数字を選ぶ'}</button>`;return}
+  if(S.phase==='show'){panel.innerHTML=T===m?`<h2>出目を見せる？</h2>${mineDie()}<p>${isTrue(S,S.say)?'本当の申告だった。':'うそがバレなかった。見せても、もう戻されない。'}選ばなければ秘密のまま。</p><div class="row"><button data-a="gopen">公開する</button><button class="go" data-a="ghide">秘密のまま</button></div>`:`<h2>だれもダウトしなかった</h2><p>${S.cpus[T]?nm(T)+'が出目を公開します。':nm(T)+'が、出目を見せるか選んでいます。'}</p>${watch}`;return}
   const as=askers(S),win=S.p[T].at+S.say>=S.o.len,B=S.p[m];
   if(as.includes(m)){panel.innerHTML=`<h2>${S.o.order?clk():''}${nm(T)}の「${S.say}」は本当？</h2>${win?`<p class="err"><b>信じると、${nm(T)}がゴールします。</b></p>`:''}<p>ダウト成功：${nm(T)}はスタートに戻り、自分が${S.say}進む。<br>ダウト失敗：自分が${B.at?'スタートに戻る':'1回休み'}。</p><div class="row big2"><button data-a="gok">信じる</button><button class="go" data-a="gdoubt">ダウト！</button></div>${S.o.order?'':'<p>ダウトは早い者勝ち。</p>'}`;return}
   panel.innerHTML=`<h2>${nm(T)}の申告は「${S.say}」</h2><p>${S.o.order?`${nm(as[0])}が、信じるかダウトか考えています。`:'信じるかダウトか、みんなが考えています。'}</p>${T===m?mineDie():S.ok.includes(m)?'<p>自分は信じた。</p>':''}${watch}${S.o.order?off(as[0]):''}`}
@@ -808,7 +810,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
 $('scene').addEventListener('click',e=>{const am=e.target.closest('.aimable');if(am)return B.to(+am.dataset.pl);const b=e.target.closest('.blk');if(!b||!S||B.is()||cover||S.sus)return;const q=+b.closest('.tower').id[1];if(q!==S.atk||!human(S.phase==='trap'?1-q:q)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
 $('quit').onclick=()=>net?sheet():S?act.solo():game1?(game1='',draw()):home();$('solo').onclick=away;$('code').onclick=()=>{if(GAMES[net?.r.g])admG=net.r.g;admMenu()};$('back').onclick=back;$('help').onclick=()=>{for(const k in GAMES)$('ru-'+k).hidden=k!==nowGame();$('rules').showModal();$('rules').scrollTop=0};$('close').onclick=()=>$('rules').close();
 /* ---- オンライン部屋 ---- */
-const VER=11,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
+const VER=12,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
 const get=k=>{try{return store.getItem('dz-'+k)||''}catch{return mem0[k]||''}},put=(k,v)=>{mem0[k]=v;try{store.setItem('dz-'+k,v)}catch{}};
 const uid=()=>{let u=get('uid');if(!u){u='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');put('uid',u)}return u};
 const js=u=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>ng(Error('load'));document.head.append(e)});
@@ -827,7 +829,7 @@ function simulate(){const o=opts(admG),N=1000;if(admG==='uniq'){const lv=admLv.f
   for(let g=0;g<N;g++){const s=newUniq(lv.map(()=>''),lv,Math.floor(Math.random()*1e9),o);while(s.phase==='pick'){const k=lv.map((l,i)=>cpuUniq(s,i,l));k.forEach((c,i)=>putCard(s,i,c));if(!s.last.to.length)C++}s.win.forEach(i=>w[i]+=1/s.win.length);if(s.win.length>1)T++;s.p.forEach((p,i)=>P[i]+=p.pts)}
   return`${N}試合の結果\n${lv.map((l,i)=>`CPU${i+1}（${LEVEL[l]}）：勝率 ${(w[i]/N*100).toFixed(1)}%・平均 ${(P[i]/N).toFixed(1)}点`).join('\n')}\n1試合の平均：持ち越し ${(C/N).toFixed(1)}回\n同点で終わった試合：${(T/N*100).toFixed(1)}%`}
  if(admG==='sugo'){const lv=admLv.filter(Boolean);if(lv.length<2)return'CPUを2人以上にしてください';const w=lv.map(()=>0);let T=0,C=0,H=0,cap=0;
-  for(let g=0;g<N;g++){const s=newSugo(lv.map(()=>''),lv,Math.floor(Math.random()*1e9),o),r=rng(Math.floor(Math.random()*1e9));let t=0;while(s.phase!=='over'&&t++<1500){T++;declare(s,cpuSay(s,lv[s.turn]));while(s.phase==='judge'){const a=askers(s),i=a[Math.floor(Math.random()*a.length)];if(cpuDoubt(s,i,lv[i])){challenge(s,i,r);C++;H+=s.last.lie;break}believe(s,i)}if(s.phase==='show')showDie(s,false,r)}if(s.phase==='over')w[s.win]++;else cap++}
+  for(let g=0;g<N;g++){const s=newSugo(lv.map(()=>''),lv,Math.floor(Math.random()*1e9),o),r=rng(Math.floor(Math.random()*1e9));let t=0;while(s.phase!=='over'&&t++<1500){T++;declare(s,cpuSay(s,lv[s.turn]));while(s.phase==='judge'){const a=askers(s),i=a[Math.floor(Math.random()*a.length)];if(cpuDoubt(s,i,lv[i])){challenge(s,i,r);C++;H+=s.last.lie;break}believe(s,i)}if(s.phase==='show')showDie(s,true,r)}if(s.phase==='over')w[s.win]++;else cap++}
   return`${N}試合の結果\n${lv.map((l,i)=>`CPU${i+1}（${LEVEL[l]}）：勝率 ${(w[i]/N*100).toFixed(1)}%`).join('\n')}\n1試合の平均：${(T/N).toFixed(1)}回振る\nダウトされた割合：${(C/T*100).toFixed(1)}%\nダウトの成功率：${(H/C*100).toFixed(1)}%${cap?`\n終わらなかった試合：${cap}`:''}`}
  if(admG==='liar'){const lv=admLv.filter(Boolean);if(lv.length<2)return'CPUを2人以上にしてください';const w=lv.map(()=>0);let R=0,C=0,H=0;
   for(let g=0;g<N;g++){const s=newLiar(lv.map(()=>''),lv,Math.floor(Math.random()*1e9),o),r=rng(Math.floor(Math.random()*1e9));while(s.phase!=='over'){const m=cpuLiar(s,lv[s.turn]);if(m[0]==='bid'){bidUp(s,m[1],m[2]);C++}else{doubt(s,r);R++;H+=s.last.lose===s.last.to}}w[s.win]++}
