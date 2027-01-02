@@ -29,7 +29,7 @@ button:disabled{opacity:.4;cursor:default}
 #scene{flex:1;min-height:300px;position:relative;overflow:hidden;container-type:size;background:linear-gradient(var(--sky),var(--sky2) 78%)}
 #scene::before{content:"";position:absolute;left:-20%;right:-20%;bottom:20px;height:34%;background:var(--hill);border-radius:50% 50% 0 0/100% 100% 0 0}
 #scene::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(var(--wood) 0 12px,var(--wood2) 12px)}
-#bar{display:flex;gap:6px;padding:6px 8px;background:var(--sky)}#pip{margin-right:auto}#pip[aria-pressed=true]{background:var(--hot);color:#fff}#pipv{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}#app.still *{animation:none!important;transition:none!important}#code,#snd{margin-left:auto}#code:not([hidden])+#snd{margin-left:0}#snd[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+#bar{display:flex;gap:6px;padding:6px 8px;background:var(--sky)}#pip{margin-right:auto;flex:none}#pip[aria-pressed=true]{background:var(--hot);color:#fff}#pipv{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}#app.still *{animation:none!important;transition:none!important}#code,#snd{margin-left:auto}#code:not([hidden])+#snd{margin-left:0}#snd[aria-pressed=false]{opacity:.55;text-decoration:line-through}
 #back.hot{background:var(--hot);color:#fff}#bar button{min-height:44px;padding:4px 10px;background:var(--panel);font-size:14px;white-space:nowrap}
 .tower{--h:clamp(12px,(100cqh - 168px)/var(--c,9),34px);position:absolute;z-index:2;bottom:34px;width:min(36%,150px);height:calc(100% - 34px)}
 #t0{left:9%}#t1{right:9%}
@@ -546,7 +546,8 @@ function quitSeat(s,i,r){const p=s.p[i];if(!p||p.left)return false;p.left=true;s
 /* ---- 効果音。音声ファイルは使わず、その場で鳴らす ---- */
 let ac=null,out=null,bus=null,mute=false;
 function audio(c){ac=c;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=8;out=c.createGain();out.gain.value=.68;out.connect(cp);cp.connect(c.destination)}
-function unlock(){try{if(!ac)audio(new(window.AudioContext||window.webkitAudioContext)());if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
+const newAC=()=>audio(new(window.AudioContext||window.webkitAudioContext)());
+function unlock(){try{if(!ac)newAC();if(ac.state!=='running')ac.resume().catch(()=>{});else{const c=ac,t=c.currentTime;setTimeout(()=>{if(ac===c&&c.state==='running'&&c.currentTime===t){c.close().catch(()=>{});newAC()}},300)}}catch{}}
 const ready4=()=>ac&&!mute&&(ac.state==='running'||ac.length);
 // tone(高さ,開始秒,長さ,波形,音量,終わりの高さ)  noise(開始秒,長さ,音量,フィルター,種類,終わりの値)
 function tone(f,at,d,type='sine',v=.3,to,dst){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.012,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dst||out);o.start(t);o.stop(t+d+.05)}
@@ -581,7 +582,7 @@ const SOUND={
  dud(){noise(0,.5,.3,2600,'bandpass',300);tone(420,.05,.3,'triangle',.16,150)},
  card(){noise(0,.12,.3,2400,'highpass');wood(.08,1100,.35)},
  hurry(){wood(0,1800,.4)},time(){tone(200,0,.6,'square',.18,150)}};
-const play=(k,...a)=>{if(SOUND[k]&&ready4()&&TENSE===1)try{SOUND[k](...a)}catch{}};
+const play=(k,...a)=>{if(ac&&!mute&&ac.state&&ac.state!=='running')ac.resume().catch(()=>{});if(SOUND[k]&&ready4()&&TENSE>.25)try{SOUND[k](...a)}catch{}};
 const hush=()=>{if(!bus)return;const b=bus;bus=null;try{b.gain.setTargetAtTime(.0001,ac.currentTime,.02);setTimeout(()=>b.disconnect(),200)}catch{}};
 const $=i=>document.getElementById(i),panel=$('panel'),shout=$('shout');
 // 部屋で選べるゲームの一覧
@@ -1260,7 +1261,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
 $('scene').addEventListener('click',e=>{const am=e.target.closest('.aimable');if(am)return B.to(+am.dataset.pl);const b=e.target.closest('.blk');if(!b||!S||B.is()||cover||S.sus)return;const q=+b.closest('.tower').id[1];if(q!==S.atk||!human(S.phase==='trap'?1-q:q)||!['trap','act'].includes(S.phase)||!S.p[q].b.includes(+b.dataset.c))return;choose(+b.dataset.c)});
 /* ---- 小窓 ---- 試合の画面をキャンバスに描き写し、それを動画として浮かせる（iPhoneは動画しか浮かせられないため） */
 const PIPW=(()=>{
- const W=540,H=640,FT=72,btn=$('pip'),scene=$('scene');let cv=null,cx,vid,stream,wk,dirty=0,last=0,open1=false,tick0;
+ const W=540,H=640,FT=72,btn=$('pip'),scene=$('scene');let cv=null,cx,vid,stream,wk,dirty=0,last=0,open1=false,tick0,nap,on1=false;
  const can=()=>!!HTMLCanvasElement.prototype.captureStream&&(document.pictureInPictureEnabled||!!document.createElement('video').webkitSupportsPresentationMode?.('picture-in-picture'));
  const clear1=c=>!c||c==='transparent'||/^rgba\(.*, 0\)$/.test(c);
  function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
@@ -1282,28 +1283,29 @@ const PIPW=(()=>{
   if(flat){cx.fillStyle='#a5672c';cx.fillRect(0,oy+(r.height-44)*k,W,44*k)}
   walk(scene,T,1);
   // 下の帯に、いま何をしている所かを出す
-  const h=$('panel').querySelector('h2,h1');let t='';if(h){for(const n of h.childNodes)if(n.nodeType===3)t+=n.data;if(!t.trim())t=[...h.children].find(x=>x.tagName!=='BUTTON'&&x.id!=='clk')?.textContent||''}const me1=S&&net&&/自分の番|いくつと|どっち|交換|賭ける？|本当？|引く？|ダブルアップ！|下？|答え/.test(t);
+  const h=$('panel').querySelector('h2,h1');let t='';if(h){for(const n of h.childNodes)if(n.nodeType===3)t+=n.data;if(!t.trim())t=[...h.children].find(x=>x.tagName!=='BUTTON'&&x.id!=='clk')?.textContent||''}const me1=S&&/自分の番|いくつと|どっち|交換|賭ける？|本当？|引く？|ダブルアップ！|下？|答え/.test(t);
   cx.globalAlpha=1;cx.fillStyle=me1?'#d8321f':'#14222e';cx.fillRect(0,H-FT,W,FT);cx.fillStyle='#fff';cx.font='900 30px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText((t||GAMES[nowGame()]?.name||'').trim(),W/2,H-FT/2,W-30)}
  // 裏に回ると画面の時計が遅くなるので、別の所で数えて起こしてもらう
  function beat(){const now=Date.now();$('app').classList.toggle('still',document.hidden);if(now<dirty||now-last>900){last=now;try{paint();stream?.getVideoTracks()[0]?.requestFrame?.()}catch{}}}
  const obs=new MutationObserver(()=>{dirty=Date.now()+1600});
- function ready(){if(cv)return;cv=document.createElement('canvas');cv.width=W;cv.height=H;cx=cv.getContext('2d');paint();stream=cv.captureStream(12);vid=document.createElement('video');vid.id='pipv';vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.setAttribute('muted','');vid.srcObject=stream;document.body.append(vid);
-  for(const t of['enterpictureinpicture','leavepictureinpicture','webkitpresentationmodechanged'])vid.addEventListener(t,()=>{open1=document.pictureInPictureElement===vid||vid.webkitPresentationMode==='picture-in-picture';mark();if(!open1&&!usable())close1()});
-  vid.addEventListener('pause',()=>{if(vid&&(open1||usable()))vid.play().catch(()=>{})});vid.play().catch(()=>{});
-  obs.observe(scene,{childList:true,subtree:true,attributes:true,characterData:true});obs.observe($('panel'),{childList:true,subtree:true});
+ // 動画は押された時に初めて作り、作った後は使い回す（前もって流しておくと、iPhoneでは効果音が止まることがある）
+ function make(){if(cv)return;cv=document.createElement('canvas');cv.width=W;cv.height=H;cx=cv.getContext('2d');paint();stream=cv.captureStream(12);vid=document.createElement('video');vid.id='pipv';vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.setAttribute('muted','');vid.srcObject=stream;document.body.append(vid);
+  for(const t of['enterpictureinpicture','leavepictureinpicture','webkitpresentationmodechanged'])vid.addEventListener(t,()=>{open1=isOpen();mark();if(!open1)rest()});vid.addEventListener('pause',()=>{if(isOpen())vid.play().catch(()=>{})})}
+ const isOpen=()=>!!vid&&(document.pictureInPictureElement===vid||vid.webkitPresentationMode==='picture-in-picture');
+ function wake(){make();clearTimeout(nap);vid.play().catch(()=>{});if(on1)return;on1=true;obs.observe(scene,{childList:true,subtree:true,attributes:true,characterData:true});obs.observe($('panel'),{childList:true,subtree:true});dirty=Date.now()+1600;
   try{wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),125)'],{type:'text/javascript'})));wk.onmessage=beat}catch{tick0=setInterval(beat,125)}}
- function close1(){if(!cv)return;obs.disconnect();wk?.terminate();clearInterval(tick0);stream.getTracks().forEach(t=>t.stop());vid.srcObject=null;vid.remove();cv=vid=stream=wk=null;open1=false;$('app').classList.remove('still');mark()}
- const usable=()=>!!net&&(!!S||!!GAMES[net.r.g])&&can(),mark=()=>{btn.textContent=open1?'小窓を閉じる':'小窓';btn.setAttribute('aria-pressed',open1)};
- async function toggle(){if(!cv)ready();try{if(open1){if(document.exitPictureInPicture&&document.pictureInPictureElement)await document.exitPictureInPicture();else vid.webkitSetPresentationMode('inline');return}
-   vid.play().catch(()=>{});if(document.pictureInPictureEnabled&&vid.requestPictureInPicture)await vid.requestPictureInPicture();else vid.webkitSetPresentationMode('picture-in-picture')}catch(e){say('小窓を出せません','もう一度押すか、ブラウザの設定を確かめて');setTimeout(()=>say(''),2500)}}
- btn.onclick=toggle;
- // ボタンが出ている間に動画を用意しておく（押した瞬間に動画がないと、iPhoneは浮かせてくれない）
- return{sync:()=>{const u=usable();btn.hidden=!u;if(u)ready();else if(cv&&!open1)close1();else if(cv&&!net){document.pictureInPictureElement&&document.exitPictureInPicture().catch(()=>{});vid.webkitPresentationMode==='picture-in-picture'&&vid.webkitSetPresentationMode('inline');close1()}},shot:()=>{ready();paint();return cv.toDataURL()},state:()=>({open1,w:vid?.videoWidth,t:vid?.currentTime})}
+ function rest(){if(!on1)return;on1=false;obs.disconnect();wk?.terminate();wk=null;clearInterval(tick0);vid.pause();$('app').classList.remove('still');if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}
+ const usable=()=>(!!S||!!net&&!!GAMES[net.r.g])&&can(),mark=()=>{btn.setAttribute('aria-pressed',open1);btn.setAttribute('aria-label',open1?'小窓を閉じる':'小窓を出す')};
+ const shut=()=>{if(document.pictureInPictureElement===vid)document.exitPictureInPicture().catch(()=>{});else if(vid?.webkitPresentationMode==='picture-in-picture')vid.webkitSetPresentationMode('inline')};
+ async function toggle(){if(isOpen())return shut();wake();clearTimeout(nap);nap=setTimeout(()=>{if(!isOpen())rest()},15000);try{if(vid.readyState<1)await Promise.race([new Promise(r=>vid.addEventListener('loadedmetadata',r,{once:true})),new Promise((_,x)=>setTimeout(()=>x(Error('slow')),1500))]);if(document.pictureInPictureEnabled&&vid.requestPictureInPicture)await vid.requestPictureInPicture();else vid.webkitSetPresentationMode('picture-in-picture')}catch(e){say('もう一度「小窓」を押して','用意ができました');setTimeout(()=>say(''),2200)}}
+ // 指が触れた時点で用意を始めて、離した時には間に合うようにする
+ btn.addEventListener('pointerdown',()=>{if(!isOpen()){wake();nap=setTimeout(()=>{if(!isOpen())rest()},15000)}});btn.onclick=toggle;
+ return{sync:()=>{btn.hidden=!usable();if(btn.hidden&&isOpen()&&!net)shut()},shot:()=>{make();paint();return cv.toDataURL()},state:()=>({open1:isOpen(),w:vid?.videoWidth,t:vid?.currentTime,on1})}
 })();
 $('quit').onclick=()=>net?sheet():S?act.solo():game1?(game1='',draw()):home();$('solo').onclick=away;$('code').onclick=()=>{if(GAMES[net?.r.g])admG=net.r.g;admMenu()};$('back').onclick=back;$('help').onclick=()=>{for(const k in GAMES)$('ru-'+k).hidden=k!==nowGame();$('rules').showModal();$('rules').scrollTop=0};$('close').onclick=()=>$('rules').close();
 /* ---- オンライン部屋 ---- */
 // 上げるたびに変える印。古いページが残っていたら、これを見くらべて自分で最新に入れ替わる
-const BUILD='2027-01-02-224913';
+const BUILD='2027-01-02-225635';
 const VER=16,DAY=864e5,store=(()=>{try{return localStorage}catch{return null}})(),mem0={};
 const get=k=>{try{return store.getItem('dz-'+k)||''}catch{return mem0[k]||''}},put=(k,v)=>{mem0[k]=v;try{store.setItem('dz-'+k,v)}catch{}};
 const uid=()=>{let u=get('uid');if(!u){u='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');put('uid',u)}return u};
